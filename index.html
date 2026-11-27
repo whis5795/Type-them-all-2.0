@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escríbelos todos – Quiz de nombres</title>
+<meta name="description" content="Escribe de memoria el nombre de todos los Pokémon, en solitario o en cooperativo en tiempo real.">
+<meta name="theme-color" content="#e8eef1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1420" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Escríbelos todos">
+<meta property="og:description" content="Escribe de memoria el nombre de todos los Pokémon, en solitario o en cooperativo en tiempo real.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23fff'/%3E%3Cpath d='M4 50a46 46 0 0 1 92 0z' fill='%23d62839'/%3E%3Ccircle cx='50' cy='50' r='46' fill='none' stroke='%230e1b2c' stroke-width='6'/%3E%3Cpath d='M4 50h92' stroke='%230e1b2c' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='13' fill='%23fff' stroke='%230e1b2c' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://raw.githubusercontent.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Unbounded:wght@800&display=swap">
+<style>
+:root{--bg:#e8eef1;--dot:#cbd6dc;--card:#fff;--ink:#0e1b2c;--soft:#566879;--line:#cdd8df;--red:#d62839;--btn:#d62839;--ok:#0b8a7b;--okbg:#d6f3ee;--miss:#b4232a;--missbg:#fde7e5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1420;--dot:#14243a;--card:#12223a;--ink:#e8f0f7;--soft:#92a6ba;--line:#25405f;--red:#ff5a66;--ok:#43e0cb;--okbg:#10393b;--miss:#ff8f89;--missbg:#3a1c26;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.5px);background-size:22px 22px;color:var(--ink);font:400 16px/1.4 "Bricolage Grotesque",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:1100px;margin:0 auto;padding:8px 10px 40px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn{border:0;border-radius:14px;padding:14px 28px;background:var(--btn);color:#fff;font-weight:700;font-size:18px;transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600}
+.hero{display:grid;gap:8px 32px;align-items:center;padding:20px 0 12px}
+.hero-ball{width:84px;height:84px;transform:rotate(-16deg)}
+h1{margin:0;font:800 clamp(30px,8.6vw,58px)/1.04 "Unbounded","Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.045em}
+h1 span{display:block}
+h1 .o{display:inline-block;width:.68em;height:.68em;margin:0 .04em;vertical-align:-.03em}
+.lead{color:var(--soft);margin:14px 0 0;max-width:46ch;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 26px;max-width:680px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:5px 14px 5px 5px;font-weight:700}
+.chip i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:800}
+.chip small{color:var(--soft);font-size:13px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed="true"] i{background:var(--red);color:#fff}
+.chip[aria-pressed="true"] small{color:inherit;opacity:.75}
+@media (min-width:720px){.hero{grid-template-columns:1fr 280px}.hero-ball{width:280px;height:280px;grid-column:2;grid-row:1}}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:none;align-items:center}
+.ring{grid-area:ring;position:relative;width:34px;height:34px;border-radius:50%;background:conic-gradient(var(--red) calc(var(--p,0)*1%),var(--line) 0);display:grid;place-items:center}
+.ring::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--card)}
+.ring svg{position:relative;width:22px;height:22px}
+.count{grid-area:cnt;line-height:1;font-variant-numeric:tabular-nums}
+.count strong{font-size:20px;font-weight:800}
+.count span{color:var(--soft);font-weight:600}
+.bar input{grid-area:inp;min-width:0;padding:7px 11px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:16px;font-weight:600;transition:border-color .15s,background .15s}
+.bar input.hit{border-color:var(--ok);background:var(--okbg)}
+.msg{display:none;margin:18px 0 0}
+.res{display:flex;gap:20px;align-items:center;padding:20px 22px;border-radius:20px;background:var(--card);border:1.5px solid var(--line)}
+.pct{font-size:clamp(52px,14vw,76px);font-weight:800;font-stretch:78%;line-height:.9;letter-spacing:-.03em;color:var(--red)}
+.res p{margin:0 0 6px}.res .btn{margin-top:10px}
+h2{margin:0;font-size:22px;font-weight:800;font-stretch:85%;letter-spacing:-.02em}
+.gc{font-size:13px;font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
+.gc.done{color:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:5px}
+.s{position:relative;border:1.5px solid var(--line);text-align:center;min-width:0}
+.s b{position:absolute;left:5px;top:4px;font-size:9px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums}
+.pic{display:grid;place-items:center}
+.pic::before{content:"";grid-area:1/1;width:20px;height:20px;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%237d93a8' stroke-width='7'%3E%3Ccircle cx='50' cy='50' r='44'/%3E%3Cpath d='M6 50h88'/%3E%3Ccircle cx='50' cy='50' r='12'/%3E%3C/svg%3E") center/contain no-repeat}
+.pic img{grid-area:1/1;width:40px;height:40px;image-rendering:pixelated;object-fit:contain;transition:opacity .22s}
+.s span{display:block;height:13px;line-height:13px;margin-top:1px;font-size:10.5px;letter-spacing:-.01em;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s:not(.ok):not(.miss) span{background:linear-gradient(var(--line),var(--line)) center/56% 3px no-repeat}
+.s.ok{background:var(--okbg);border-color:var(--pc,var(--ok))}
+.s.ok .pic::before{display:none}
+.s.miss{background:var(--missbg);border-color:var(--miss);color:var(--miss)}
+.s.miss b{color:var(--miss)}
+@keyframes reg{from{box-shadow:0 0 0 0 var(--ok);transform:scale(.93)}to{box-shadow:0 0 0 12px transparent}}
+@keyframes sp{from{transform:scale(.5) translateY(6px);opacity:0}60%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:no-preference){.s.ok{animation:reg .45s ease-out}.pic img:not(.sil){animation:sp .4s ease-out}}
+.cfg{grid-area:cfg;display:flex;align-items:center;gap:8px;padding:7px 9px}
+.cfg svg{width:18px;height:18px}
+.time{margin-top:2px;font-size:11px;font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
+body.notime .time,body.nocount .ring,body.nocount .count>div:first-child{display:none}
+.panel{grid-area:pnl;display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease,margin .25s}
+.panel.open{grid-template-rows:1fr;margin-top:8px}
+.pin{overflow:hidden;min-height:0}
+.pbody{max-height:min(58vh,480px);overflow:auto;padding:12px;border-radius:16px;background:var(--bg);border:1.5px solid var(--line)}
+.gl{margin:16px 0 8px;font-weight:700;font-size:14px;color:var(--soft)}
+.gl:first-child{margin-top:0}
+.tgs{display:flex;flex-wrap:wrap;gap:8px}
+.tg{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px 8px 10px;font-weight:600}
+.pbody .tg{background:var(--card);padding:6px 12px 6px 9px;font-size:14px}
+.tg::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--soft)}
+.tg[aria-pressed="true"]{border-color:var(--ok)}
+.tg[aria-pressed="true"]::before{background:var(--ok);border-color:var(--ok)}
+.tg.act::before{display:none}
+.tg:disabled,.danger:disabled{opacity:.5}
+.modes{margin:-10px 0 24px}
+.danger{margin-top:18px;width:100%;border:1.5px solid var(--miss);background:var(--missbg);color:var(--miss);border-radius:12px;padding:12px;font-weight:700}
+.tag{position:absolute;right:4px;top:4px;font-size:8px;font-style:normal;font-weight:700;color:var(--soft)}
+.s.miss .tag{color:var(--miss)}
+body.nonum .s b{display:none}
+body.onlyp .s.ok{display:none}
+body.hint .s:not(.ok):not(.miss) span{background:none;color:var(--soft);letter-spacing:.06em}
+body.hint .s:not(.ok):not(.miss) span::before{content:attr(data-h)}
+.pic:has(img)::before{display:none}
+.pic img.sil{filter:brightness(0);opacity:.55}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pic img.sil{filter:brightness(0) invert(.5);opacity:.5}}
+.pl,.pls{flex-wrap:wrap;gap:6px}
+.pl{grid-area:pl;display:none;margin-top:8px}
+.pls{display:flex;margin:12px 0}
+.pp{display:flex;align-items:center;gap:6px;font-weight:700;font-size:12px;padding:3px 9px;border-radius:999px;border:1.5px solid var(--pc,var(--line));background:var(--card)}
+.pp i{width:8px;height:8px;border-radius:50%;background:var(--pc,var(--soft))}
+.pp b{font-variant-numeric:tabular-nums}
+.mp{margin-top:30px;max-width:420px}
+.mp input{width:100%;padding:12px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:16px;font-weight:600;margin-bottom:10px}
+.join{display:flex;gap:8px}.join input{margin:0}
+.code{font-size:48px;font-weight:800;font-stretch:78%;letter-spacing:.14em;line-height:1}
+#mpmsg{margin:10px 0 0;color:var(--soft);font-size:14px}
+.hero.guest #chips,.hero.guest .modes,.hero.guest #start{display:none}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:.2s;z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.chip.reg{display:none}
+.chips.open .chip.reg{display:flex}
+.fold{width:41px;height:41px;padding:0;border:0;border-radius:50%;background:#000;display:grid;place-items:center;box-shadow:0 0 0 1.5px var(--line)}
+.fold svg{width:20px;height:20px;transition:transform .25s}
+.chips.open .fold svg{transform:rotate(180deg)}
+@keyframes regin{from{opacity:0;transform:translateY(-6px) scale(.96)}}
+@media (prefers-reduced-motion:no-preference){.chips.open .chip.reg{animation:regin .28s ease-out both;animation-delay:var(--d)}}
+
+/* ===== v2: interfaz compacta + decoración + regiones ===== */
+:root{--ballurl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23fff'/%3E%3Cpath d='M4 50a46 46 0 0 1 92 0z' fill='%23d62839'/%3E%3Ccircle cx='50' cy='50' r='46' fill='none' stroke='%230e1b2c' stroke-width='6'/%3E%3Cpath d='M4 50h92' stroke='%230e1b2c' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='13' fill='%23fff' stroke='%230e1b2c' stroke-width='6'/%3E%3C/svg%3E")}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;background:var(--ballurl) right -90px bottom -90px/320px no-repeat,var(--ballurl) left -130px top 35%/280px no-repeat}
+.kicker{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:4px 12px 4px 8px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.kicker svg{width:16px;height:16px}
+.chip.reg i{background:var(--rc);color:#fff}
+.mp{background:var(--card);border:1.5px solid var(--line);border-top:4px solid var(--red);border-radius:16px;padding:14px 16px 12px}
+/* barra compacta (una sola fila) */
+.bar{grid-template-columns:auto auto 1fr auto;grid-template-areas:"ring cnt inp cfg" "pl pl pl pl" "pnl pnl pnl pnl";gap:0 8px;padding:6px 10px 7px;margin:0 -2px;background:var(--card);border:1.5px solid var(--line);border-top:3px solid var(--red);border-radius:0 0 14px 14px;box-shadow:0 8px 14px -10px #0007}
+.cfg[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cfg .cl{display:none}
+.pl{margin-top:6px;gap:4px}.pp{font-size:11px;padding:1px 7px}
+/* regiones */
+.reg{margin-top:22px}.reg:first-child{margin-top:12px}
+.rh{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px 9px 16px;margin-bottom:8px;overflow:hidden;border-radius:14px;border:1.5px solid var(--line);border-left:6px solid var(--rc);background:linear-gradient(100deg,color-mix(in srgb,var(--rc) 20%,var(--card)),var(--card) 75%)}
+.rn small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--rc)}
+.rh h2{margin-top:2px;font:800 22px/1.05 "Unbounded","Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.04em}
+.rm{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.rm .gc{margin:0;font-size:14px}
+.rb{width:96px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.rb i{display:block;height:100%;width:0;background:var(--rc);transition:width .3s}
+.rr{font-size:10.5px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums}
+.rball{position:absolute;right:62px;top:-16px;width:90px;height:90px;opacity:.09;transform:rotate(-16deg);pointer-events:none}
+.reg.done .rb i{background:var(--ok)}.reg.done .rh{border-left-color:var(--ok)}
+.reg::after{content:"";display:block;height:18px;margin-top:16px;background:var(--ballurl) center/18px no-repeat,linear-gradient(90deg,var(--line) calc(50% - 16px),transparent 0 calc(50% + 16px),var(--line) 0) center/100% 2px no-repeat}
+/* casillas compactas */
+.s{padding:3px 2px 4px;border-radius:9px;background:linear-gradient(180deg,color-mix(in srgb,var(--rc,var(--line)) 9%,var(--card)),var(--card) 70%)}
+.s::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:9px 9px 0 0;background:var(--rc,var(--line));opacity:.5;pointer-events:none}
+.s.ok::after{opacity:1}.s.miss::after{background:var(--miss);opacity:1}
+.pic{height:40px;margin-top:0;background:radial-gradient(circle at 50% 58%,color-mix(in srgb,var(--rc,var(--line)) 16%,transparent) 0 52%,transparent 54%)}
+@media (min-width:720px){
+main{padding:12px 14px 48px}
+.cfg .cl{display:inline}.cfg{padding:7px 12px;gap:7px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+.pic{height:48px}.pic img{width:48px;height:48px}.s span{font-size:11.5px}
+.rh h2{font-size:26px}.rb{width:140px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ball" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff"/><path d="M4 50a46 46 0 0 1 92 0z" fill="#d62839"/><circle cx="50" cy="50" r="46" fill="none" stroke="#0e1b2c" stroke-width="6"/><path d="M4 50h92" stroke="#0e1b2c" stroke-width="6"/><circle cx="50" cy="50" r="13" fill="#fff" stroke="#0e1b2c" stroke-width="6"/></symbol></svg>
+<main>
+<header class="hero" id="hero">
+<svg class="hero-ball" aria-hidden="true"><use href="#ball"/></svg>
+<div>
+<p class="kicker"><svg aria-hidden="true"><use href="#ball"/></svg>Quiz de la Pokédex · 1025 especies</p>
+<h1 aria-label="Escríbelos todos"><span aria-hidden="true">Escríbelos</span><span aria-hidden="true">t<svg class="o"><use href="#ball"/></svg>d<svg class="o"><use href="#ball"/></svg>s</span></h1>
+<div class="chips" id="chips" role="group" aria-label="Generaciones"></div>
+<div class="modes"><button class="tg" id="forms" aria-pressed="false">Incluir formas regionales</button></div>
+<button class="btn" id="start">Empezar</button>
+<div class="mp" id="mp">
+<p class="gl">Multijugador cooperativo</p>
+<div id="mp-off"><input id="pname" maxlength="14" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off">
+<button class="tg act" id="host">Crear sala</button>
+<div class="join" style="margin-top:12px"><input id="jcode" maxlength="5" placeholder="Código de sala" aria-label="Código de sala" autocomplete="off" autocapitalize="characters"><button class="tg act" id="join">Unirse</button></div></div>
+<div id="mp-on" hidden><div class="code" id="code"></div><div class="pls" id="mpl"></div><div class="tgs"><button class="ghost" id="copy">Copiar enlace</button><button class="ghost" id="leave">Salir de la sala</button></div></div>
+<p id="mpmsg" role="status"></p>
+</div>
+</div>
+</header>
+<div class="bar" id="bar">
+<div class="ring" id="ring" aria-hidden="true"><svg><use href="#ball"/></svg></div>
+<div class="count"><div role="status"><strong id="cn">0</strong><span id="ct">/0</span></div><div class="time" id="clk" role="timer">00:00</div></div>
+<input id="inp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe un nombre…" aria-label="Nombre">
+<button class="ghost cfg" id="cfg" aria-label="Ajustes" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg><span class="cl">Ajustes</span></button>
+<div class="pl" id="pl"></div>
+<div class="panel" id="panel" inert><div class="pin"><div class="pbody">
+<p class="gl">Pantalla</p>
+<div class="tgs"><button class="tg" data-o="sil" aria-pressed="false">Siluetas</button><button class="tg" data-o="num" aria-pressed="true">Números</button><button class="tg" data-o="hint" aria-pressed="false">Pista: inicial</button><button class="tg" data-o="onlyp" aria-pressed="false">Solo pendientes</button><button class="tg" data-o="osc" aria-pressed="true">Alternar sprites</button><button class="tg" data-o="fz" aria-pressed="true">Autocorrector</button></div>
+<p class="gl">Marcadores</p>
+<div class="tgs"><button class="tg" data-o="time" aria-pressed="true">Cronómetro</button><button class="tg" data-o="cnt" aria-pressed="true">Contador</button><button class="tg" data-o="rem" aria-pressed="false">Mostrar restantes</button><button class="tg act" id="pause">Pausar</button></div>
+<p class="gl">Generaciones visibles</p>
+<div class="tgs" id="gtg"></div>
+<button class="danger" id="giveup">Rendirme</button>
+</div></div></div>
+</div>
+<div class="msg" id="msg" role="status"></div>
+<div id="grid"></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const G=[
+"Bulbasaur,Ivysaur,Venusaur,Charmander,Charmeleon,Charizard,Squirtle,Wartortle,Blastoise,Caterpie,Metapod,Butterfree,Weedle,Kakuna,Beedrill,Pidgey,Pidgeotto,Pidgeot,Rattata,Raticate,Spearow,Fearow,Ekans,Arbok,Pikachu,Raichu,Sandshrew,Sandslash,Nidoran♀,Nidorina,Nidoqueen,Nidoran♂,Nidorino,Nidoking,Clefairy,Clefable,Vulpix,Ninetales,Jigglypuff,Wigglytuff,Zubat,Golbat,Oddish,Gloom,Vileplume,Paras,Parasect,Venonat,Venomoth,Diglett,Dugtrio,Meowth,Persian,Psyduck,Golduck,Mankey,Primeape,Growlithe,Arcanine,Poliwag,Poliwhirl,Poliwrath,Abra,Kadabra,Alakazam,Machop,Machoke,Machamp,Bellsprout,Weepinbell,Victreebel,Tentacool,Tentacruel,Geodude,Graveler,Golem,Ponyta,Rapidash,Slowpoke,Slowbro,Magnemite,Magneton,Farfetch'd,Doduo,Dodrio,Seel,Dewgong,Grimer,Muk,Shellder,Cloyster,Gastly,Haunter,Gengar,Onix,Drowzee,Hypno,Krabby,Kingler,Voltorb,Electrode,Exeggcute,Exeggutor,Cubone,Marowak,Hitmonlee,Hitmonchan,Lickitung,Koffing,Weezing,Rhyhorn,Rhydon,Chansey,Tangela,Kangaskhan,Horsea,Seadra,Goldeen,Seaking,Staryu,Starmie,Mr. Mime,Scyther,Jynx,Electabuzz,Magmar,Pinsir,Tauros,Magikarp,Gyarados,Lapras,Ditto,Eevee,Vaporeon,Jolteon,Flareon,Porygon,Omanyte,Omastar,Kabuto,Kabutops,Aerodactyl,Snorlax,Articuno,Zapdos,Moltres,Dratini,Dragonair,Dragonite,Mewtwo,Mew",
+"Chikorita,Bayleef,Meganium,Cyndaquil,Quilava,Typhlosion,Totodile,Croconaw,Feraligatr,Sentret,Furret,Hoothoot,Noctowl,Ledyba,Ledian,Spinarak,Ariados,Crobat,Chinchou,Lanturn,Pichu,Cleffa,Igglybuff,Togepi,Togetic,Natu,Xatu,Mareep,Flaaffy,Ampharos,Bellossom,Marill,Azumarill,Sudowoodo,Politoed,Hoppip,Skiploom,Jumpluff,Aipom,Sunkern,Sunflora,Yanma,Wooper,Quagsire,Espeon,Umbreon,Murkrow,Slowking,Misdreavus,Unown,Wobbuffet,Girafarig,Pineco,Forretress,Dunsparce,Gligar,Steelix,Snubbull,Granbull,Qwilfish,Scizor,Shuckle,Heracross,Sneasel,Teddiursa,Ursaring,Slugma,Magcargo,Swinub,Piloswine,Corsola,Remoraid,Octillery,Delibird,Mantine,Skarmory,Houndour,Houndoom,Kingdra,Phanpy,Donphan,Porygon2,Stantler,Smeargle,Tyrogue,Hitmontop,Smoochum,Elekid,Magby,Miltank,Blissey,Raikou,Entei,Suicune,Larvitar,Pupitar,Tyranitar,Lugia,Ho-Oh,Celebi",
+"Treecko,Grovyle,Sceptile,Torchic,Combusken,Blaziken,Mudkip,Marshtomp,Swampert,Poochyena,Mightyena,Zigzagoon,Linoone,Wurmple,Silcoon,Beautifly,Cascoon,Dustox,Lotad,Lombre,Ludicolo,Seedot,Nuzleaf,Shiftry,Taillow,Swellow,Wingull,Pelipper,Ralts,Kirlia,Gardevoir,Surskit,Masquerain,Shroomish,Breloom,Slakoth,Vigoroth,Slaking,Nincada,Ninjask,Shedinja,Whismur,Loudred,Exploud,Makuhita,Hariyama,Azurill,Nosepass,Skitty,Delcatty,Sableye,Mawile,Aron,Lairon,Aggron,Meditite,Medicham,Electrike,Manectric,Plusle,Minun,Volbeat,Illumise,Roselia,Gulpin,Swalot,Carvanha,Sharpedo,Wailmer,Wailord,Numel,Camerupt,Torkoal,Spoink,Grumpig,Spinda,Trapinch,Vibrava,Flygon,Cacnea,Cacturne,Swablu,Altaria,Zangoose,Seviper,Lunatone,Solrock,Barboach,Whiscash,Corphish,Crawdaunt,Baltoy,Claydol,Lileep,Cradily,Anorith,Armaldo,Feebas,Milotic,Castform,Kecleon,Shuppet,Banette,Duskull,Dusclops,Tropius,Chimecho,Absol,Wynaut,Snorunt,Glalie,Spheal,Sealeo,Walrein,Clamperl,Huntail,Gorebyss,Relicanth,Luvdisc,Bagon,Shelgon,Salamence,Beldum,Metang,Metagross,Regirock,Regice,Registeel,Latias,Latios,Kyogre,Groudon,Rayquaza,Jirachi,Deoxys",
+"Turtwig,Grotle,Torterra,Chimchar,Monferno,Infernape,Piplup,Prinplup,Empoleon,Starly,Staravia,Staraptor,Bidoof,Bibarel,Kricketot,Kricketune,Shinx,Luxio,Luxray,Budew,Roserade,Cranidos,Rampardos,Shieldon,Bastiodon,Burmy,Wormadam,Mothim,Combee,Vespiquen,Pachirisu,Buizel,Floatzel,Cherubi,Cherrim,Shellos,Gastrodon,Ambipom,Drifloon,Drifblim,Buneary,Lopunny,Mismagius,Honchkrow,Glameow,Purugly,Chingling,Stunky,Skuntank,Bronzor,Bronzong,Bonsly,Mime Jr.,Happiny,Chatot,Spiritomb,Gible,Gabite,Garchomp,Munchlax,Riolu,Lucario,Hippopotas,Hippowdon,Skorupi,Drapion,Croagunk,Toxicroak,Carnivine,Finneon,Lumineon,Mantyke,Snover,Abomasnow,Weavile,Magnezone,Lickilicky,Rhyperior,Tangrowth,Electivire,Magmortar,Togekiss,Yanmega,Leafeon,Glaceon,Gliscor,Mamoswine,Porygon-Z,Gallade,Probopass,Dusknoir,Froslass,Rotom,Uxie,Mesprit,Azelf,Dialga,Palkia,Heatran,Regigigas,Giratina,Cresselia,Phione,Manaphy,Darkrai,Shaymin,Arceus",
+"Victini,Snivy,Servine,Serperior,Tepig,Pignite,Emboar,Oshawott,Dewott,Samurott,Patrat,Watchog,Lillipup,Herdier,Stoutland,Purrloin,Liepard,Pansage,Simisage,Pansear,Simisear,Panpour,Simipour,Munna,Musharna,Pidove,Tranquill,Unfezant,Blitzle,Zebstrika,Roggenrola,Boldore,Gigalith,Woobat,Swoobat,Drilbur,Excadrill,Audino,Timburr,Gurdurr,Conkeldurr,Tympole,Palpitoad,Seismitoad,Throh,Sawk,Sewaddle,Swadloon,Leavanny,Venipede,Whirlipede,Scolipede,Cottonee,Whimsicott,Petilil,Lilligant,Basculin,Sandile,Krokorok,Krookodile,Darumaka,Darmanitan,Maractus,Dwebble,Crustle,Scraggy,Scrafty,Sigilyph,Yamask,Cofagrigus,Tirtouga,Carracosta,Archen,Archeops,Trubbish,Garbodor,Zorua,Zoroark,Minccino,Cinccino,Gothita,Gothorita,Gothitelle,Solosis,Duosion,Reuniclus,Ducklett,Swanna,Vanillite,Vanillish,Vanilluxe,Deerling,Sawsbuck,Emolga,Karrablast,Escavalier,Foongus,Amoonguss,Frillish,Jellicent,Alomomola,Joltik,Galvantula,Ferroseed,Ferrothorn,Klink,Klang,Klinklang,Tynamo,Eelektrik,Eelektross,Elgyem,Beheeyem,Litwick,Lampent,Chandelure,Axew,Fraxure,Haxorus,Cubchoo,Beartic,Cryogonal,Shelmet,Accelgor,Stunfisk,Mienfoo,Mienshao,Druddigon,Golett,Golurk,Pawniard,Bisharp,Bouffalant,Rufflet,Braviary,Vullaby,Mandibuzz,Heatmor,Durant,Deino,Zweilous,Hydreigon,Larvesta,Volcarona,Cobalion,Terrakion,Virizion,Tornadus,Thundurus,Reshiram,Zekrom,Landorus,Kyurem,Keldeo,Meloetta,Genesect",
+"Chespin,Quilladin,Chesnaught,Fennekin,Braixen,Delphox,Froakie,Frogadier,Greninja,Bunnelby,Diggersby,Fletchling,Fletchinder,Talonflame,Scatterbug,Spewpa,Vivillon,Litleo,Pyroar,Flabébé,Floette,Florges,Skiddo,Gogoat,Pancham,Pangoro,Furfrou,Espurr,Meowstic,Honedge,Doublade,Aegislash,Spritzee,Aromatisse,Swirlix,Slurpuff,Inkay,Malamar,Binacle,Barbaracle,Skrelp,Dragalge,Clauncher,Clawitzer,Helioptile,Heliolisk,Tyrunt,Tyrantrum,Amaura,Aurorus,Sylveon,Hawlucha,Dedenne,Carbink,Goomy,Sliggoo,Goodra,Klefki,Phantump,Trevenant,Pumpkaboo,Gourgeist,Bergmite,Avalugg,Noibat,Noivern,Xerneas,Yveltal,Zygarde,Diancie,Hoopa,Volcanion",
+"Rowlet,Dartrix,Decidueye,Litten,Torracat,Incineroar,Popplio,Brionne,Primarina,Pikipek,Trumbeak,Toucannon,Yungoos,Gumshoos,Grubbin,Charjabug,Vikavolt,Crabrawler,Crabominable,Oricorio,Cutiefly,Ribombee,Rockruff,Lycanroc,Wishiwashi,Mareanie,Toxapex,Mudbray,Mudsdale,Dewpider,Araquanid,Fomantis,Lurantis,Morelull,Shiinotic,Salandit,Salazzle,Stufful,Bewear,Bounsweet,Steenee,Tsareena,Comfey,Oranguru,Passimian,Wimpod,Golisopod,Sandygast,Palossand,Pyukumuku,Type: Null,Silvally,Minior,Komala,Turtonator,Togedemaru,Mimikyu,Bruxish,Drampa,Dhelmise,Jangmo-o,Hakamo-o,Kommo-o,Tapu Koko,Tapu Lele,Tapu Bulu,Tapu Fini,Cosmog,Cosmoem,Solgaleo,Lunala,Nihilego,Buzzwole,Pheromosa,Xurkitree,Celesteela,Kartana,Guzzlord,Necrozma,Magearna,Marshadow,Poipole,Naganadel,Stakataka,Blacephalon,Zeraora,Meltan,Melmetal",
+"Grookey,Thwackey,Rillaboom,Scorbunny,Raboot,Cinderace,Sobble,Drizzile,Inteleon,Skwovet,Greedent,Rookidee,Corvisquire,Corviknight,Blipbug,Dottler,Orbeetle,Nickit,Thievul,Gossifleur,Eldegoss,Wooloo,Dubwool,Chewtle,Drednaw,Yamper,Boltund,Rolycoly,Carkol,Coalossal,Applin,Flapple,Appletun,Silicobra,Sandaconda,Cramorant,Arrokuda,Barraskewda,Toxel,Toxtricity,Sizzlipede,Centiskorch,Clobbopus,Grapploct,Sinistea,Polteageist,Hatenna,Hattrem,Hatterene,Impidimp,Morgrem,Grimmsnarl,Obstagoon,Perrserker,Cursola,Sirfetch'd,Mr. Rime,Runerigus,Milcery,Alcremie,Falinks,Pincurchin,Snom,Frosmoth,Stonjourner,Eiscue,Indeedee,Morpeko,Cufant,Copperajah,Dracozolt,Arctozolt,Dracovish,Arctovish,Duraludon,Dreepy,Drakloak,Dragapult,Zacian,Zamazenta,Eternatus,Kubfu,Urshifu,Zarude,Regieleki,Regidrago,Glastrier,Spectrier,Calyrex,Wyrdeer,Kleavor,Ursaluna,Basculegion,Sneasler,Overqwil,Enamorus",
+"Sprigatito,Floragato,Meowscarada,Fuecoco,Crocalor,Skeledirge,Quaxly,Quaxwell,Quaquaval,Lechonk,Oinkologne,Tarountula,Spidops,Nymble,Lokix,Pawmi,Pawmo,Pawmot,Tandemaus,Maushold,Fidough,Dachsbun,Smoliv,Dolliv,Arboliva,Squawkabilly,Nacli,Naclstack,Garganacl,Charcadet,Armarouge,Ceruledge,Tadbulb,Bellibolt,Wattrel,Kilowattrel,Maschiff,Mabosstiff,Shroodle,Grafaiai,Bramblin,Brambleghast,Toedscool,Toedscruel,Klawf,Capsakid,Scovillain,Rellor,Rabsca,Flittle,Espathra,Tinkatink,Tinkatuff,Tinkaton,Wiglett,Wugtrio,Bombirdier,Finizen,Palafin,Varoom,Revavroom,Cyclizar,Orthworm,Glimmet,Glimmora,Greavard,Houndstone,Flamigo,Cetoddle,Cetitan,Veluza,Dondozo,Tatsugiri,Annihilape,Clodsire,Farigiraf,Dudunsparce,Kingambit,Great Tusk,Scream Tail,Brute Bonnet,Flutter Mane,Slither Wing,Sandy Shocks,Iron Treads,Iron Bundle,Iron Hands,Iron Jugulis,Iron Moth,Iron Thorns,Frigibax,Arctibax,Baxcalibur,Gimmighoul,Gholdengo,Wo-Chien,Chien-Pao,Ting-Lu,Chi-Yu,Roaring Moon,Iron Valiant,Koraidon,Miraidon,Walking Wake,Iron Leaves,Dipplin,Poltchageist,Sinistcha,Okidogi,Munkidori,Fezandipiti,Ogerpon,Archaludon,Hydrapple,Gouging Fire,Raging Bolt,Iron Boulder,Iron Crown,Terapagos,Pecharunt"
+].map(s=>s.split(","));
+const $=id=>document.getElementById(id);
+const OFF=[0,151,251,386,493,649,721,809,905];
+const REG=["Kanto","Johto","Hoenn","Sinnoh","Teselia","Kalos","Alola","Galar","Paldea"];
+const RC=["#e53b4c","#d99a06","#1fa38a","#5b7fd6","#6b7a8a","#3f86d9","#f08a24","#c2418a","#7c4ddb"],ROM=["I","II","III","IV","V","VI","VII","VIII","IX"];
+const SPR="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";
+const PH="Escribe un nombre…";
+const norm=s=>s.toLowerCase().replace(/♀/g,"f").replace(/♂/g,"m").normalize("NFD").replace(/[^a-z0-9]/g,"");
+const ADJ={alola:"Alolan",galar:"Galarian",hisui:"Hisuian",paldea:"Paldean"},RG={alola:"Alola",galar:"Galar",hisui:"Hisui",paldea:"Paldea"};
+const RFD={alola:"Rattata 10091,Raticate 10092,Raichu 10100,Sandshrew 10101,Sandslash 10102,Vulpix 10103,Ninetales 10104,Diglett 10105,Dugtrio 10106,Meowth 10107,Persian 10108,Geodude 10109,Graveler 10110,Golem 10111,Grimer 10112,Muk 10113,Exeggutor 10114,Marowak 10115",
+galar:"Meowth 10158,Ponyta 10159,Rapidash 10160,Slowpoke 10161,Slowbro 10162,Farfetch'd 10163,Weezing 10164,Mr. Mime 10165,Articuno 10166,Zapdos 10167,Moltres 10168,Slowking 10169,Corsola 10170,Zigzagoon 10171,Linoone 10172,Darumaka 10173,Darmanitan 10174,Yamask 10176,Stunfisk 10177",
+hisui:"Growlithe 10229,Arcanine 10230,Voltorb 10231,Electrode 10232,Typhlosion 10233,Qwilfish 10234,Sneasel 10235,Samurott 10236,Lilligant 10237,Zorua 10238,Zoroark 10239,Braviary 10240,Sliggoo 10241,Goodra 10242,Avalugg 10243,Decidueye 10244",
+paldea:"Tauros 10250,Wooper 10253"};
+const SX=new Set([3,12,19,20,25,26,41,42,44,45,64,65,84,85,111,112,118,119,123,129,130,154,165,166,178,185,186,190,194,195,198,202,203,207,208,212,214,215,217,221,224,229,232,255,256,257,267,269,272,274,275,307,308,315,322,323,332,350,369,396,397,398,399,400,401,402,403,404,405,407,415,417,418,419,443,444,445,449,450,453,454,456,457,459,460,461,464,465,473,521,592,593,668,902]),XF={678:10025};
+const GI={},FM={},F=G.map(()=>[]);
+G.forEach((a,g)=>a.forEach((n,j)=>GI[n]=[g,j]));
+Object.keys(RFD).forEach(r=>RFD[r].split(",").forEach(x=>{const k=x.lastIndexOf(" "),b=x.slice(0,k),id=+x.slice(k+1),[g,j]=GI[b];(FM[b]=FM[b]||[]).push(id);F[g].push({n:ADJ[r]+" "+b,b,r,id,d:OFF[g]+j+1})}));
+F.forEach(a=>a.sort((x,y)=>x.d-y.d));
+const frames=(n,d)=>{const u=[SPR+d+".png"];if(XF[d])u.push(SPR+XF[d]+".png");else if(SX.has(d))u.push(SPR+"female/"+d+".png");(FM[n]||[]).forEach(id=>u.push(SPR+id+".png"));return u};
+const opt={sil:false,num:true,hint:false,onlyp:false,time:true,cnt:true,rem:false,osc:true,fz:true,forms:false};
+const CLS={num:["nonum",1],onlyp:["onlyp",0],hint:["hint",0],time:["notime",1],cnt:["nocount",1]};
+let names=[],map={},found=new Set(),gen=[],gf={},gtot={},fr=[],playing=[],hid=new Set(),on=false,mode="all",tm,iv,t0=0,acc=0,paused=false,armed=false,role=null,peer=null,me=0,players=[],conns=new Map(),hostConn=null,by=[],nextPid=1,roomCode="",dupT;
+const live=new Map();
+function chips(){const nf=F.reduce((s,a)=>s+a.length,0);$("chips").innerHTML=`<button class="chip" data-v="all"><i>★</i><strong>Todas</strong><small>${1025+(opt.forms?nf:0)}</small></button><button class="fold" id="fold" aria-label="Mostrar regiones" aria-expanded="${$("chips").classList.contains("open")}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`+G.map((a,g)=>`<button class="chip reg" style="--d:${g*45}ms;--rc:${RC[g]}" data-v="${g+1}" aria-label="Generación ${g+1}, ${REG[g]}"><i>${g+1}</i><strong>${REG[g]}</strong><small>${a.length+(opt.forms?F[g].length:0)}</small></button>`).join("");document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.v===mode))}
+chips();
+$("chips").onclick=e=>{const fb=e.target.closest(".fold");if(fb){fb.setAttribute("aria-expanded",$("chips").classList.toggle("open"));return}const c=e.target.closest(".chip");if(!c)return;mode=c.dataset.v;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===c))};
+$("forms").onclick=()=>{opt.forms=!opt.forms;$("forms").setAttribute("aria-pressed",opt.forms);chips()};
+function swap(o,u,d=0){setTimeout(()=>{o.im.style.opacity=0;setTimeout(()=>{o.im.src=u;o.im.style.opacity=1},230)},d)}
+function cycle(){if(!opt.osc||document.hidden)return;let k=0;live.forEach(o=>{if(o.v.length>1){o.i=(o.i+1)%o.v.length;swap(o,o.v[o.i],(k++%6)*220)}})}
+setInterval(cycle,2600);
+function showSprite(el){const i=+el.id.slice(1),p=el.querySelector(".pic");let im=p.firstChild;
+  if(im){im.classList.remove("sil");im.alt=names[i]}else{im=new Image();im.alt=names[i];im.decoding="async";im.onerror=()=>im.remove();im.src=SPR+el.dataset.n+".png";p.appendChild(im)}
+  const f=fr[i];if(f){const o={im,v:[f[0]],i:0};live.set(i,o);f.slice(1).forEach(u=>{const t=new Image();t.onload=()=>{o.v.push(u);o.v.sort((a,b)=>f.indexOf(a)-f.indexOf(b))};t.src=u})}}
+function sil(){names.forEach((_,i)=>{const e=$("s"+i);if(e.classList.contains("ok")||e.classList.contains("miss"))return;const p=e.querySelector(".pic"),im=p.firstChild;
+  if(opt.sil&&on){if(!im){const x=new Image();x.className="sil";x.alt="";x.loading="lazy";x.decoding="async";x.onerror=()=>x.remove();x.src=SPR+e.dataset.n+".png";p.appendChild(x)}}else if(im&&im.classList.contains("sil"))im.remove()})}
+function gUpd(g){const e=$("gc"+g),t=gtot[g],f=gf[g]||0;e.textContent=f+"/"+t;e.classList.toggle("done",f===t);$("gb"+g).style.width=(t?f/t*100:0)+"%";$("g"+g).classList.toggle("done",f===t)}
+function stats(){let t=0,f=0;playing.forEach(g=>{if(!hid.has(g)){t+=gtot[g];f+=gf[g]||0}});return[t,f]}
+function upd(){const[t,f]=stats();$("cn").textContent=opt.rem?t-f:f;$("ct").textContent=opt.rem?" restantes":"/"+t;$("ring").style.setProperty("--p",t?f/t*100:0)}
+function fmt(ms){const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),p=n=>String(n).padStart(2,"0");return(h?h+":":"")+p(m)+":"+p(s%60)}
+function elapsed(){return acc+(paused||!on?0:Date.now()-t0)}
+function tick(){$("clk").textContent=fmt(elapsed())}
+function panel(o){$("panel").classList.toggle("open",o);$("panel").inert=!o;$("cfg").setAttribute("aria-expanded",o)}
+$("cfg").onclick=()=>panel(!$("panel").classList.contains("open"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")panel(false)});
+function start(){
+  const gs=mode==="all"?G.map((_,i)=>i):[+mode-1];
+  names=[];map={};found=new Set();gen=[];gf={};gtot={};fr=[];by=[];playing=gs;hid=new Set();live.clear();armed=false;
+  const add=(g,n,d,id,keys,tag,f)=>{const i=names.push(n)-1;gen[i]=g;fr[i]=f;new Set(keys.map(norm)).forEach(k=>(map[k]=map[k]||[]).push(i));return `<div class="s" id="s${i}" data-n="${id}"><b>#${String(d).padStart(3,"0")}</b>${tag?`<em class="tag">${tag}</em>`:""}<div class="pic"></div><span data-h="${n[0]+"•".repeat(n.length-1)}"></span></div>`};
+  let html="";
+  gs.forEach(g=>{
+    const fs=opt.forms?F[g]:[];gtot[g]=G[g].length+fs.length;
+    html+=`<section class="reg" id="g${g}" style="--rc:${RC[g]}"><div class="rh"><div class="rn"><small>Generación ${ROM[g]}</small><h2>${REG[g]}</h2></div><div class="rm"><span class="gc" id="gc${g}">0/${gtot[g]}</span><div class="rb"><i id="gb${g}"></i></div><span class="rr">#${String(OFF[g]+1).padStart(3,"0")}–#${String(OFF[g]+G[g].length).padStart(3,"0")}</span></div><svg class="rball" aria-hidden="true"><use href="#ball"/></svg></div><div class="grid">`;
+    G[g].forEach((n,j)=>{const d=OFF[g]+j+1,f=frames(n,d);html+=add(g,n,d,d,[n],"",f.length>1?f:null)});
+    fs.forEach(o=>{html+=add(g,o.n,o.d,o.id,[o.n,RG[o.r]+" "+o.b],RG[o.r],null)});
+    html+="</div></section>"});
+  if(map.nidoranf)map.nidoran=map.nidoranf.concat(map.nidoranm);
+  $("grid").innerHTML=html;
+  $("gtg").innerHTML=gs.map(g=>`<button class="tg" data-g="${g}" aria-pressed="true"${gs.length<2||role?" disabled":""}>${REG[g]}</button>`).join("");
+  on=true;acc=0;t0=Date.now();paused=false;clearInterval(iv);iv=setInterval(tick,500);tick();
+  $("hero").style.display="none";$("bar").style.display="grid";$("msg").style.display="none";
+  $("pause").textContent="Pausar";$("pause").disabled=!!role;$("giveup").disabled=role==="guest";$("giveup").textContent="Rendirme";panel(false);
+  $("inp").value="";$("inp").placeholder=PH;$("inp").disabled=false;sil();upd();rpl();window.scrollTo(0,0);$("inp").focus();
+}
+function end(){
+  if(!on)return;acc=elapsed();on=false;clearInterval(iv);tick();
+  $("inp").disabled=true;$("pause").disabled=true;$("giveup").disabled=true;panel(false);sil();
+  names.forEach((n,i)=>{if(!found.has(i)&&!hid.has(gen[i])){const e=$("s"+i);e.classList.add("miss");e.lastChild.textContent=n}});
+  const m=$("msg"),[t,f]=stats();
+  m.style.display="block";
+  m.innerHTML=`<div class="res"><div class="pct">${Math.round(f/t*100)}%</div><div><p><strong>${f===t?"¡Registro completo!":"Acertaste "+f+" de "+t}</strong></p><p>Tiempo: ${fmt(acc)}. ${f===t?"":"Los nombres que faltaron aparecen en rojo."}</p>${role?`<p>${scoreLine()}</p>`:""}<button class="btn" id="again">Jugar otra vez</button></div></div>`;
+  $("again").onclick=()=>{$("bar").style.display="none";$("hero").style.display="grid";m.style.display="none";$("grid").innerHTML="";live.clear();window.scrollTo(0,0)};
+  m.scrollIntoView({block:"nearest"});
+}
+$("start").onclick=()=>{if(role==="guest")return;start();if(role==="host")bc({t:"init",mode,forms:opt.forms,found:[],ms:0})};
+$("giveup").onclick=()=>{const b=$("giveup");if(armed){armed=false;endAll();return}armed=true;b.textContent="¿Seguro? Toca otra vez";setTimeout(()=>{armed=false;if(on)b.textContent="Rendirme"},3000)};
+$("pause").onclick=()=>{if(!on)return;if(paused){paused=false;t0=Date.now();$("inp").disabled=false;$("pause").textContent="Pausar";$("inp").focus()}else{acc+=Date.now()-t0;paused=true;$("inp").disabled=true;$("pause").textContent="Reanudar"}tick()};
+$("panel").addEventListener("click",e=>{const b=e.target.closest(".tg");if(!b)return;
+  if(b.dataset.o){const o=b.dataset.o;opt[o]=!opt[o];b.setAttribute("aria-pressed",opt[o]);if(CLS[o])document.body.classList.toggle(CLS[o][0],CLS[o][1]?!opt[o]:opt[o]);if(o==="sil")sil();if(o==="osc"&&!opt.osc)live.forEach(x=>{x.i=0;swap(x,x.v[0])});upd()}
+  else if(b.dataset.g){const g=+b.dataset.g;if(hid.has(g))hid.delete(g);else if(playing.length-hid.size>1)hid.add(g);else return;b.setAttribute("aria-pressed",!hid.has(g));$("g"+g).hidden=hid.has(g);upd();const[t,f]=stats();if(on&&f===t)end()}});
+let fzT;
+const lev=(a,b)=>{const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j),pp=[],c;for(let i=1;i<=m;i++){c=[i];for(let j=1;j<=n;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],pp[j-2]+1)}pp=p;p=c}return p[n]};
+function accept(idx,pre){const e=$("inp");e.value="";e.classList.add("hit");e.placeholder=(pre||"Registrado: ")+idx.map(i=>names[i]).join(", ");
+  clearTimeout(tm);tm=setTimeout(()=>{e.classList.remove("hit");e.placeholder=PH},1200);
+  if(role==="guest"){if(hostConn&&hostConn.open)hostConn.send({t:"claim",i:idx})}else claim(idx,me)}
+/* Autocorrector: distancia de edición (con transposiciones) ≤1 si 4-7 letras, ≤2 desde 8. Solo actúa si hay un único candidato. */
+function fuzzy(){if(!on||paused||!opt.fz)return;const k=norm($("inp").value),n=k.length;if(n<4||map[k])return;
+  const mx=n<8?1:2;let best=9,c=[];
+  for(const q in map){if(Math.abs(q.length-n)>mx)continue;const d=lev(k,q);if(d<best){best=d;c=[q]}else if(d===best)c.push(q)}
+  if(best>mx)return;
+  const ids=[...new Set(c.flatMap(q=>map[q]))];
+  if(c.length>1&&ids.length>1){toast("¿Quisiste decir "+ids.slice(0,3).map(i=>names[i]).join(" o ")+"?");return}
+  const idx=ids.filter(i=>!found.has(i)&&!hid.has(gen[i]));
+  if(!idx.length){if(ids.length)toast("Ya escrito: "+names[ids[0]]);return}
+  accept(idx,"Corregido: ")}
+$("inp").addEventListener("keydown",e=>{if(e.key==="Enter"){clearTimeout(fzT);fuzzy()}});
+$("inp").addEventListener("input",e=>{
+  clearTimeout(dupT);clearTimeout(fzT);
+  if(!on||paused)return;
+  const k=norm(e.target.value),all=map[k]||[],idx=all.filter(i=>!found.has(i)&&!hid.has(gen[i]));
+  if(!idx.length){if(all.length&&found.has(all[0]))dupT=setTimeout(()=>{if(norm($("inp").value)===k)toast("Ya escrito: "+names[all[0]]+(role?" — "+pnm(by[all[0]]):""))},600);else if(!all.length)fzT=setTimeout(fuzzy,700);return}
+  accept(idx);
+});
+/* ===== Multijugador cooperativo (WebRTC con PeerJS) ===== */
+const CH="ABCDEFGHJKMNPQRSTUVWXYZ23456789",PCOL=["#0b8a7b","#3a6df0","#d97a00","#a23bd1","#d62839","#2f9e44"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const nm=()=>($("pname").value.trim()||"Jugador").slice(0,14);
+const pcol=id=>(players.find(p=>p.id===id)||{}).c||"var(--ok)";
+const pnm=id=>(players.find(p=>p.id===id)||{name:"Jugador"}).name;
+const bc=m=>conns.forEach(c=>c.open&&c.send(m));
+const mpmsg=m=>{$("mpmsg").textContent=m};
+const LOADERR="No se pudo cargar el modo multijugador. Comprueba tu conexión.";
+let hb,jt,last=0,pjs;
+const loadPeer=()=>typeof Peer!=="undefined"?Promise.resolve():pjs||(pjs=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";s.onload=ok;s.onerror=()=>{pjs=null;s.remove();no()};document.head.appendChild(s)}));
+["pointerenter","focusin"].forEach(e=>$("mp").addEventListener(e,()=>loadPeer().catch(()=>{}),{once:true}));
+const snap=()=>{const f=[];found.forEach(i=>f.push([i,by[i]]));return f};
+const redial=()=>{if(peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()};
+function beat(){clearInterval(hb);last=Date.now();hb=setInterval(()=>{if(document.hidden||!role)return;const n=Date.now();
+  if(role==="guest"){if(hostConn&&hostConn.open)hostConn.send({t:"p"});if(n-last>15000){toast("Se perdió la conexión con la sala");leave()}}
+  else{bc({t:"p"});conns.forEach(c=>{if(n-(c.last||n)>15000)c.close()})}},5000)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden||!role)return;last=Date.now();conns.forEach(c=>c.last=last);if(role==="guest"&&on&&hostConn&&hostConn.open)hostConn.send({t:"sync"});redial()});
+const okI=x=>Number.isInteger(x)&&x>=0&&x<names.length;
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2400)}
+function scoreLine(){const s={};by.forEach(p=>s[p]=(s[p]||0)+1);return players.map(p=>esc(p.name)+" "+(s[p.id]||0)).join(", ")}
+function rpl(){const el=$("pl");if(!role){el.style.display="none";return}const s={};by.forEach(p=>s[p]=(s[p]||0)+1);el.style.display="flex";
+  el.innerHTML=`<span class="pp">Sala ${esc(roomCode)}</span>`+players.map(p=>`<span class="pp" style="--pc:${p.c}"><i></i>${esc(p.name)} <b>${s[p.id]||0}</b></span>`).join("")}
+function apply(idx,pid,quiet){
+  idx.forEach(i=>{found.add(i);by[i]=pid;gf[gen[i]]=(gf[gen[i]]||0)+1;const el=$("s"+i);el.classList.add("ok");el.lastChild.textContent=names[i];if(role)el.style.setProperty("--pc",pcol(pid));showSprite(el);gUpd(gen[i])});
+  upd();rpl();
+  if(!quiet&&role&&pid!==me)toast(pnm(pid)+": "+idx.map(i=>names[i]).join(", "));
+}
+function claim(idx,pid){idx=idx.filter(i=>!found.has(i));if(!idx.length)return;apply(idx,pid);if(role==="host")bc({t:"found",i:idx,p:pid});const[t,f]=stats();if(f===t)endAll()}
+function endAll(){if(role==="host")bc({t:"end"});end()}
+function rlobby(){$("mpl").innerHTML=players.map(p=>`<span class="pp" style="--pc:${p.c}"><i></i>${esc(p.name)}</span>`).join("");mpmsg(role==="host"?"Comparte el código. Cuando estéis todos, pulsa Empezar.":"Conectado. Esperando a que el anfitrión empiece.")}
+function showLobby(code){roomCode=code;$("mp-off").hidden=true;$("mp-on").hidden=false;$("code").textContent=code;$("hero").classList.toggle("guest",role==="guest");rlobby();rpl()}
+function leave(){clearInterval(hb);clearTimeout(jt);const p=peer;peer=null;role=null;hostConn=null;if(p)try{p.destroy()}catch(e){}conns.clear();players=[];roomCode="";
+  $("mp-off").hidden=false;$("mp-on").hidden=true;$("hero").classList.remove("guest");$("join").disabled=false;mpmsg("");rpl();
+  if(on){$("pause").disabled=false;$("giveup").disabled=false}}
+$("leave").onclick=leave;
+function sendLobby(){conns.forEach((c,pid)=>c.open&&c.send({t:"lobby",me:pid,players}));rlobby();rpl()}
+function hostData(c,d){if(!d||typeof d!=="object")return;
+  if(d.t==="hello"&&c.pid===undefined){if(players.length>=6){c.close();return}
+    const pid=nextPid++;c.pid=pid;conns.set(pid,c);players.push({id:pid,name:String(d.name||"Jugador").slice(0,14),c:PCOL[pid%PCOL.length]});sendLobby();
+    if(on)c.send({t:"init",mode,forms:opt.forms,found:snap(),ms:elapsed()})}
+  else if(d.t==="claim"&&c.pid!==undefined&&on&&Array.isArray(d.i))claim(d.i.filter(okI),c.pid);
+  else if(d.t==="sync"&&c.pid!==undefined&&on)c.send({t:"sync",f:snap()})}
+function guestData(d){if(!d||typeof d!=="object")return;last=Date.now();
+  if(d.t==="lobby"&&Array.isArray(d.players)){role="guest";me=+d.me||0;players=d.players.slice(0,6).map(p=>({id:+p.id||0,name:String(p.name).slice(0,14),c:/^#[0-9a-f]{6}$/i.test(p.c)?p.c:"#0b8a7b"}));showLobby(roomCode);clearTimeout(jt);beat()}
+  else if(d.t==="init"){mode=/^[1-9]$/.test(String(d.mode))?String(d.mode):"all";opt.forms=!!d.forms;$("forms").setAttribute("aria-pressed",opt.forms);start();
+    if(Array.isArray(d.found))d.found.forEach(x=>{if(Array.isArray(x)&&okI(x[0]))apply([x[0]],+x[1]||0,true)});acc=+d.ms||0;t0=Date.now();tick()}
+  else if(d.t==="found"&&on&&Array.isArray(d.i)){const ii=d.i.filter(x=>okI(x)&&!found.has(x));if(ii.length)apply(ii,+d.p||0)}
+  else if(d.t==="sync"&&on&&Array.isArray(d.f)){const m={};d.f.forEach(x=>{if(Array.isArray(x)&&okI(x[0])&&!found.has(x[0]))(m[+x[1]||0]=m[+x[1]||0]||[]).push(x[0])});for(const q in m)apply(m[q],+q,true)}
+  else if(d.t==="end")end()}
+$("host").onclick=async()=>{
+  try{await loadPeer()}catch(e){return mpmsg(LOADERR)}
+  const code=Array.from({length:5},()=>CH[Math.floor(Math.random()*CH.length)]).join("");
+  mpmsg("Creando sala…");peer=new Peer("escribelos-"+code);
+  peer.on("open",()=>{if(role==="host")return;role="host";me=0;nextPid=1;players=[{id:0,name:nm(),c:PCOL[0]}];showLobby(code);beat()});peer.on("disconnected",redial);
+  peer.on("connection",c=>{c.last=Date.now();c.on("data",d=>{c.last=Date.now();hostData(c,d)});c.on("error",()=>c.close());c.on("close",()=>{if(c.pid===undefined)return;conns.delete(c.pid);players=players.filter(p=>p.id!==c.pid);sendLobby()})});
+  peer.on("error",er=>{if(er.type==="unavailable-id"){peer.destroy();$("host").click()}else mpmsg("Error de conexión ("+er.type+")")})};
+$("join").onclick=async()=>{
+  const code=$("jcode").value.trim().toUpperCase();
+  if(code.length!==5)return mpmsg("El código tiene 5 caracteres.");
+  try{await loadPeer()}catch(e){return mpmsg(LOADERR)}
+  if(peer)try{peer.destroy()}catch(e){}
+  hostConn=null;mpmsg("Conectando…");$("join").disabled=true;peer=new Peer();
+  clearTimeout(jt);jt=setTimeout(()=>{if(role!=="guest"){leave();mpmsg("No se pudo conectar con la sala. Inténtalo de nuevo.")}},12000);
+  peer.on("disconnected",redial);
+  peer.on("open",()=>{if(hostConn)return;hostConn=peer.connect("escribelos-"+code,{reliable:true,serialization:"json"});
+    hostConn.on("open",()=>{roomCode=code;hostConn.send({t:"hello",name:nm()})});
+    hostConn.on("data",guestData);
+    hostConn.on("close",()=>{if(role==="guest"){toast("Se perdió la conexión con la sala");leave()}})});
+  peer.on("error",er=>{$("join").disabled=false;mpmsg(er.type==="peer-unavailable"?"No existe una sala con ese código.":"Error de conexión ("+er.type+")")})};
+$("copy").onclick=async()=>{const u=location.href.split("#")[0]+"#"+roomCode;try{await navigator.clipboard.writeText(u);toast("Enlace copiado")}catch(e){prompt("Copia el enlace:",u)}};
+{const h=location.hash.slice(1).toUpperCase();if(/^[A-Z0-9]{5}$/.test(h)){$("jcode").value=h;mpmsg("Escribe tu nombre y pulsa Unirse.");loadPeer().catch(()=>{})}}
+</script>
+</body>
+</html>
