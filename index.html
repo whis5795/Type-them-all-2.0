@@ -164,21 +164,16 @@ main{padding:12px 14px 48px}
 .rh h2{font-size:26px}.rb{width:140px}
 }
 /* ===== v3 ===== */
-/* casilla reclamada por un jugador (multijugador) */
-.s.pl{border-color:transparent;overflow:visible;
-background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 30%,var(--card)) 0,color-mix(in srgb,var(--pc) 12%,var(--card)) 62%,color-mix(in srgb,var(--pc) 20%,var(--card)) 100%);
-box-shadow:0 0 0 2.5px var(--pc),0 0 0 4.5px color-mix(in srgb,var(--pc) 22%,transparent),0 6px 14px -6px var(--pc)}
-.s.pl::after{height:5px;border-radius:7px 7px 0 0;background:var(--pc);opacity:1}
-.s.pl .pic{background:radial-gradient(circle at 50% 56%,color-mix(in srgb,var(--card) 82%,transparent) 0 46%,color-mix(in srgb,var(--pc) 45%,transparent) 48% 54%,transparent 56%)}
-.s.pl b{color:color-mix(in srgb,var(--pc) 70%,var(--ink));top:7px}
-.s.pl .tag{right:22px;top:7px;color:color-mix(in srgb,var(--pc) 70%,var(--ink))}
-.s.pl span{margin:2px 3px 0;height:15px;line-height:15px;border-radius:6px;background:var(--pc);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.28);padding:0 2px}
-.s.pl i.pk{position:absolute;right:-5px;top:-5px;z-index:3;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--pc);color:#fff;border:2px solid var(--card);font:800 9px/1 "Bricolage Grotesque",system-ui,sans-serif;font-style:normal;text-transform:uppercase;text-shadow:0 1px 0 rgba(0,0,0,.28);box-shadow:0 2px 4px rgba(0,0,0,.25)}
-.s.pl.me{box-shadow:0 0 0 2.5px var(--pc),0 0 0 5px var(--card),0 0 0 7px var(--pc),0 6px 14px -6px var(--pc)}
-.s.pl.me i.pk{width:20px;height:20px;font-size:10px;right:-6px;top:-6px}
-@keyframes regp{from{box-shadow:0 0 0 2.5px var(--pc),0 0 0 0 var(--pc);transform:scale(.93)}to{box-shadow:0 0 0 2.5px var(--pc),0 0 0 16px transparent}}
-@media (prefers-reduced-motion:no-preference){.s.pl{animation:regp .5s ease-out}}
-@media (min-width:720px){.s.pl span{height:16px;line-height:16px}.s.pl i.pk{width:20px;height:20px;font-size:10px}.s.pl.me i.pk{width:22px;height:22px;font-size:11px}}
+/* casilla reclamada: marco normal + un punto del color del jugador */
+.s.own{border-color:var(--line)}
+.s.own i.pk{position:absolute;right:5px;top:5px;z-index:3;width:10px;height:10px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 1.5px var(--card)}
+.s.own .tag{right:20px}
+/* selector de color en la sala */
+.pals{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0;max-width:300px}
+.pals-t{margin:12px 0 0;font-size:13px;font-weight:700;color:var(--soft)}
+.sw{aspect-ratio:1;min-width:0;padding:0;border-radius:50%;border:2px solid var(--card);background:var(--c);box-shadow:0 0 0 1.5px var(--line)}
+.sw[aria-checked="true"]{box-shadow:0 0 0 2px var(--card),0 0 0 4.5px var(--ink)}
+.sw:disabled{opacity:.2}
 .s.jmp{z-index:2;outline:3px solid var(--ink);outline-offset:2px}
 @keyframes jmp{30%{transform:scale(1.35)}60%{transform:scale(.97)}}
 @media (prefers-reduced-motion:no-preference){.s.jmp{animation:jmp .7s ease-out}}
@@ -222,7 +217,7 @@ dialog input{width:100%;min-width:0;padding:12px 16px;border-radius:12px;border:
 <div id="mp-off"><input id="pname" maxlength="14" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off">
 <button class="tg act" id="host">Crear sala</button>
 <div class="join" style="margin-top:12px"><input id="jcode" maxlength="5" placeholder="Código de sala" aria-label="Código de sala" autocomplete="off" autocapitalize="characters"><button class="tg act" id="join">Unirse</button></div></div>
-<div id="mp-on" hidden><div class="code" id="code"></div><div class="pls" id="mpl"></div><div class="tgs"><button class="ghost" id="copy">Copiar enlace</button><button class="ghost" id="recl" hidden>Reconectar</button><button class="ghost" id="leave">Salir de la sala</button></div></div>
+<div id="mp-on" hidden><div class="code" id="code"></div><div class="pls" id="mpl"></div><p class="pals-t">Tu color</p><div class="pals" id="pal" role="radiogroup" aria-label="Tu color"></div><div class="tgs"><button class="ghost" id="copy">Copiar enlace</button><button class="ghost" id="recl" hidden>Reconectar</button><button class="ghost" id="leave">Salir de la sala</button></div></div>
 <div class="tgs" style="margin-top:12px"><button class="ghost" id="frbtn">Amigos e invitaciones</button></div>
 <p id="mpmsg" role="status"></p>
 </div>
@@ -402,7 +397,8 @@ $("inp").addEventListener("input",e=>{
   accept(idx);
 });
 /* ===== Multijugador cooperativo (WebRTC con PeerJS) ===== */
-const CH="ABCDEFGHJKMNPQRSTUVWXYZ23456789",PCOL=["#0b8a7b","#3a6df0","#d97a00","#a23bd1","#d62839","#2f9e44"];
+const CH="ABCDEFGHJKMNPQRSTUVWXYZ23456789",PCOL=["#d62839","#ff6b6b","#e8590c","#ffa94d","#f2b705","#a3c613","#5fb830","#2f9e44","#087f5b","#0b8a7b","#20c9b0","#12a7c4","#74c0fc","#3a6df0","#1c3faa","#5f3dc4","#845ef7","#a23bd1","#d96ee0","#f06595","#c2255c","#7a1f3d","#8a4b2a","#c49a6c","#6b7a8a","#212529","#adb5bd","#7b8f2a","#3d5a80","#e07a5f"];
+const freeCol=()=>{for(let k=0;k<30;k++){const c=PCOL[k*7%30];if(!players.some(p=>p.c===c)&&!past.some(p=>p.c===c))return c}return PCOL[0]};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const nm=()=>($("pname").value.trim()||"Jugador").slice(0,14);
 const pf=id=>players.find(p=>p.id===id)||past.find(p=>p.id===id)||{};const pcol=id=>pf(id).c||"var(--ok)";
@@ -425,13 +421,18 @@ function scoreLine(){const s={};by.forEach(p=>s[p]=(s[p]||0)+1);return players.c
 function rpl(){const el=$("pl");if(!role){el.style.display="none";return}const s={};by.forEach(p=>s[p]=(s[p]||0)+1);el.style.display="flex";
   el.innerHTML=`<span class="pp">Sala ${esc(roomCode)}</span>`+players.map(p=>`<span class="pp" style="--pc:${p.c}"><i></i>${esc(p.name)} <b>${s[p.id]||0}</b></span>`).join("")}
 function apply(idx,pid,quiet){
-  idx.forEach(i=>{found.add(i);by[i]=pid;gf[gen[i]]=(gf[gen[i]]||0)+1;const el=$("s"+i);el.classList.add("ok");el.lastChild.textContent=names[i];if(role){el.style.setProperty("--pc",pcol(pid));el.classList.add("pl");el.classList.toggle("me",pid===me);el.title=pnm(pid);let k=el.querySelector("i.pk");if(!k){k=document.createElement("i");k.className="pk";k.setAttribute("aria-hidden","true");el.insertBefore(k,el.lastChild)}k.textContent=[...String(pnm(pid)).trim()][0]||"?"}showSprite(el);gUpd(gen[i])});
+  idx.forEach(i=>{found.add(i);by[i]=pid;gf[gen[i]]=(gf[gen[i]]||0)+1;const el=$("s"+i);el.classList.add("ok");el.lastChild.textContent=names[i];if(role){el.style.setProperty("--pc",pcol(pid));el.classList.add("own");el.title=pnm(pid);let k=el.querySelector("i.pk");if(!k){k=document.createElement("i");k.className="pk";k.setAttribute("aria-hidden","true");el.insertBefore(k,el.lastChild)}}showSprite(el);gUpd(gen[i])});
   upd();rpl();
   if(!quiet&&role&&pid!==me)toast(pnm(pid)+": "+idx.map(i=>names[i]).join(", "));autosave();
 }
 function claim(idx,pid){idx=idx.filter(i=>!found.has(i));if(!idx.length)return;apply(idx,pid);if(role==="host"){bc({t:"found",i:idx,p:pid});saveSess()}const[t,f]=stats();if(f===t)endAll()}
 function endAll(){if(role==="host")bc({t:"end"});end()}
-function rlobby(){$("mpl").innerHTML=players.map(p=>`<span class="pp" style="--pc:${p.c}"><i></i>${esc(p.name)}</span>`).join("");mpmsg(role==="host"?"Comparte el código. Cuando estéis todos, pulsa Empezar.":"Conectado. Esperando a que el anfitrión empiece.")}
+function recolor(){found.forEach(i=>{const el=$("s"+i);if(el&&el.classList.contains("own"))el.style.setProperty("--pc",pcol(by[i]))})}
+function setCol(pid,c){const pl=players.find(p=>p.id===pid);if(!pl||!PCOL.includes(c)||players.some(p=>p.id!==pid&&p.c===c)){sendLobby();return}pl.c=c;sendLobby()}
+function pick(c){if(role==="host")setCol(me,c);else if(role==="guest"&&hostConn&&hostConn.open)hostConn.send({t:"color",c})}
+function rpal(){const mc=(players.find(p=>p.id===me)||{}).c;$("pal").innerHTML=PCOL.map(c=>{const t=players.some(p=>p.id!==me&&p.c===c);return`<button class="sw" style="--c:${c}" role="radio" aria-checked="${c===mc}" aria-label="Color ${c}" data-c="${c}"${t?" disabled":""}></button>`}).join("")}
+$("pal").onclick=e=>{const b=e.target.closest(".sw");if(b&&!b.disabled)pick(b.dataset.c)};
+function rlobby(){rpal();recolor();$("mpl").innerHTML=players.map(p=>`<span class="pp" style="--pc:${p.c}"><i></i>${esc(p.name)}</span>`).join("");mpmsg(role==="host"?"Comparte el código. Cuando estéis todos, pulsa Empezar.":"Conectado. Esperando a que el anfitrión empiece.")}
 function showLobby(code){roomCode=code;$("mp-off").hidden=true;$("mp-on").hidden=false;$("code").textContent=code;$("hero").classList.toggle("guest",role==="guest");rlobby();rpl();saveSess();renderResume()}
 function leave(){saveSess();clearInterval(hb);clearTimeout(jt);const p=peer;peer=null;role=null;hostConn=null;lostF=joinedOk=false;if(p)try{p.destroy()}catch(e){}conns.clear();players=[];past=[];ghosts=new Map();tokOf=new Map();roomCode="";showRec(false);
   $("mp-off").hidden=false;$("mp-on").hidden=true;$("hero").classList.remove("guest");$("join").disabled=false;mpmsg("");rpl();renderResume();
@@ -444,10 +445,11 @@ function hostData(c,d){if(!d||typeof d!=="object")return;
     let pid=[...tokOf].find(x=>x[1]===tok);pid=pid&&pid[0];
     if(pid!==undefined){const o=conns.get(pid);if(o&&o!==c){o.stale=true;o.close()}players.find(p=>p.id===pid).name=name}
     else{if(players.length>=6){c.close();return}
-      let pl=ghosts.get(tok);if(pl){ghosts.delete(tok);pl.name=name}else{const n=nextPid++;pl={id:n,name,c:PCOL[n%PCOL.length]}}
+      let pl=ghosts.get(tok);if(pl){ghosts.delete(tok);pl.name=name}else{const n=nextPid++;pl={id:n,name,c:freeCol()}}
       pid=pl.id;players.push(pl);tokOf.set(pid,tok)}
     c.pid=pid;conns.set(pid,c);sendLobby();
     if(on)c.send({t:"init",mode,forms:opt.forms,found:snap(),ms:elapsed()})}
+  else if(d.t==="color"&&c.pid!==undefined){setCol(c.pid,d.c)}
   else if(d.t==="claim"&&c.pid!==undefined&&on&&Array.isArray(d.i))claim(d.i.filter(okI),c.pid);
   else if(d.t==="sync"&&c.pid!==undefined&&on)c.send({t:"sync",f:snap()})}
 function guestData(d){if(!d||typeof d!=="object")return;last=Date.now();
