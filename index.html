@@ -28,7 +28,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .btn{border:0;border-radius:14px;padding:14px 28px;background:var(--btn);color:#fff;font-weight:700;font-size:18px;transition:transform .12s}
 .btn:active{transform:scale(.97)}
 .ghost{background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600}
-.hero{display:grid;gap:8px 32px;align-items:center;padding:20px 0 12px}
+.hero{position:relative;display:grid;gap:8px 32px;align-items:center;padding:20px 0 12px}
+.fsi{position:absolute;top:8px;right:0;z-index:2;display:grid;place-items:center;width:40px;height:40px;padding:0}
+.fsi svg{width:20px;height:20px}
 .hero-ball{width:84px;height:84px;transform:rotate(-16deg)}
 h1{margin:0;font:800 clamp(30px,8.6vw,58px)/1.04 "Unbounded","Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.045em}
 h1 span{display:block}
@@ -192,6 +194,7 @@ dialog input{width:100%;min-width:0;padding:12px 16px;border-radius:12px;border:
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ball" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff"/><path d="M4 50a46 46 0 0 1 92 0z" fill="#d62839"/><circle cx="50" cy="50" r="46" fill="none" stroke="#0e1b2c" stroke-width="6"/><path d="M4 50h92" stroke="#0e1b2c" stroke-width="6"/><circle cx="50" cy="50" r="13" fill="#fff" stroke="#0e1b2c" stroke-width="6"/></symbol></svg>
 <main>
 <header class="hero" id="hero">
+<button class="ghost fsi" id="fsbtn2" aria-label="Pantalla completa" title="Pantalla completa"></button>
 <svg class="hero-ball" aria-hidden="true"><use href="#ball"/></svg>
 <div>
 <p class="kicker"><svg aria-hidden="true"><use href="#ball"/></svg>Quiz de la Pokédex · 1025 especies</p>
@@ -221,7 +224,7 @@ dialog input{width:100%;min-width:0;padding:12px 16px;border-radius:12px;border:
 <div class="rec" id="rec" role="alert"><span>Sin conexión con la sala</span><button class="ghost" id="recb">Reconectar</button></div>
 <div class="panel" id="panel" inert><div class="pin"><div class="pbody">
 <p class="gl">Pantalla</p>
-<div class="tgs"><button class="tg" data-o="sil" aria-pressed="false">Siluetas</button><button class="tg" data-o="num" aria-pressed="true">Números</button><button class="tg" data-o="hint" aria-pressed="false">Pista: inicial</button><button class="tg" data-o="onlyp" aria-pressed="false">Solo pendientes</button><button class="tg" data-o="osc" aria-pressed="true">Alternar sprites</button><button class="tg" data-o="fz" aria-pressed="true">Autocorrector</button><button class="tg" data-o="jump" aria-pressed="false">Ir al Pokémon</button></div>
+<div class="tgs"><button class="tg" data-o="sil" aria-pressed="false">Siluetas</button><button class="tg" data-o="num" aria-pressed="true">Números</button><button class="tg" data-o="hint" aria-pressed="false">Pista: inicial</button><button class="tg" data-o="onlyp" aria-pressed="false">Solo pendientes</button><button class="tg" data-o="osc" aria-pressed="true">Alternar sprites</button><button class="tg" data-o="fz" aria-pressed="true">Autocorrector</button><button class="tg" data-o="jump" aria-pressed="false">Ir al Pokémon</button><button class="tg act" id="fsbtn">Pantalla completa</button></div>
 <p class="gl">Marcadores</p>
 <div class="tgs"><button class="tg" data-o="time" aria-pressed="true">Cronómetro</button><button class="tg" data-o="cnt" aria-pressed="true">Contador</button><button class="tg" data-o="rem" aria-pressed="false">Mostrar restantes</button><button class="tg act" id="pause">Pausar</button></div>
 <p class="gl">Sala</p><div class="tgs"><button class="tg act" id="frbtn2">Amigos e invitaciones</button></div>
@@ -296,6 +299,19 @@ function tick(){$("clk").textContent=fmt(elapsed())}
 function panel(o){$("panel").classList.toggle("open",o);$("panel").inert=!o;$("cfg").setAttribute("aria-expanded",o)}
 $("cfg").onclick=()=>panel(!$("panel").classList.contains("open"));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")panel(false)});
+/* --- pantalla completa --- */
+{const de=document.documentElement,fsb=$("fsbtn"),fsi=$("fsbtn2"),
+  req=de.requestFullscreen||de.webkitRequestFullscreen,
+  ex=document.exitFullscreen||document.webkitExitFullscreen,
+  cur=()=>document.fullscreenElement||document.webkitFullscreenElement,
+  ic=o=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(o?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')+'"/></svg>';
+  if(!req||!ex||document.fullscreenEnabled===false){fsb.remove();fsi.remove()}
+  else{
+    const sync=()=>{const o=!!cur(),t=o?"Salir de pantalla completa":"Pantalla completa";fsb.textContent=t;fsi.innerHTML=ic(o);fsi.title=t;fsi.setAttribute("aria-label",t)};
+    const go=async()=>{try{if(cur())await ex.call(document);else await req.call(de);panel(false)}catch(e){toast("No se pudo cambiar a pantalla completa.")}};
+    fsb.onclick=fsi.onclick=go;
+    document.addEventListener("fullscreenchange",sync);document.addEventListener("webkitfullscreenchange",sync);sync();
+  }}
 function start(keep){
   const gs=mode==="all"?G.map((_,i)=>i):[+mode-1];
   names=[];map={};found=new Set();gen=[];gf={};gtot={};fr=[];by=[];playing=gs;hid=new Set();live.clear();armed=false;
