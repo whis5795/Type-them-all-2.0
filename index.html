@@ -164,8 +164,21 @@ main{padding:12px 14px 48px}
 .rh h2{font-size:26px}.rb{width:140px}
 }
 /* ===== v3 ===== */
-.s.oth{border-color:var(--pc);box-shadow:0 0 0 2px var(--pc);background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 24%,var(--okbg)),var(--okbg))}
-.s.oth::after{background:var(--pc)}
+/* casilla reclamada por un jugador (multijugador) */
+.s.pl{border-color:transparent;overflow:visible;
+background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 30%,var(--card)) 0,color-mix(in srgb,var(--pc) 12%,var(--card)) 62%,color-mix(in srgb,var(--pc) 20%,var(--card)) 100%);
+box-shadow:0 0 0 2.5px var(--pc),0 0 0 4.5px color-mix(in srgb,var(--pc) 22%,transparent),0 6px 14px -6px var(--pc)}
+.s.pl::after{height:5px;border-radius:7px 7px 0 0;background:var(--pc);opacity:1}
+.s.pl .pic{background:radial-gradient(circle at 50% 56%,color-mix(in srgb,var(--card) 82%,transparent) 0 46%,color-mix(in srgb,var(--pc) 45%,transparent) 48% 54%,transparent 56%)}
+.s.pl b{color:color-mix(in srgb,var(--pc) 70%,var(--ink));top:7px}
+.s.pl .tag{right:22px;top:7px;color:color-mix(in srgb,var(--pc) 70%,var(--ink))}
+.s.pl span{margin:2px 3px 0;height:15px;line-height:15px;border-radius:6px;background:var(--pc);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.28);padding:0 2px}
+.s.pl i.pk{position:absolute;right:-5px;top:-5px;z-index:3;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--pc);color:#fff;border:2px solid var(--card);font:800 9px/1 "Bricolage Grotesque",system-ui,sans-serif;font-style:normal;text-transform:uppercase;text-shadow:0 1px 0 rgba(0,0,0,.28);box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.s.pl.me{box-shadow:0 0 0 2.5px var(--pc),0 0 0 5px var(--card),0 0 0 7px var(--pc),0 6px 14px -6px var(--pc)}
+.s.pl.me i.pk{width:20px;height:20px;font-size:10px;right:-6px;top:-6px}
+@keyframes regp{from{box-shadow:0 0 0 2.5px var(--pc),0 0 0 0 var(--pc);transform:scale(.93)}to{box-shadow:0 0 0 2.5px var(--pc),0 0 0 16px transparent}}
+@media (prefers-reduced-motion:no-preference){.s.pl{animation:regp .5s ease-out}}
+@media (min-width:720px){.s.pl span{height:16px;line-height:16px}.s.pl i.pk{width:20px;height:20px;font-size:10px}.s.pl.me i.pk{width:22px;height:22px;font-size:11px}}
 .s.jmp{z-index:2;outline:3px solid var(--ink);outline-offset:2px}
 @keyframes jmp{30%{transform:scale(1.35)}60%{transform:scale(.97)}}
 @media (prefers-reduced-motion:no-preference){.s.jmp{animation:jmp .7s ease-out}}
@@ -412,7 +425,7 @@ function scoreLine(){const s={};by.forEach(p=>s[p]=(s[p]||0)+1);return players.c
 function rpl(){const el=$("pl");if(!role){el.style.display="none";return}const s={};by.forEach(p=>s[p]=(s[p]||0)+1);el.style.display="flex";
   el.innerHTML=`<span class="pp">Sala ${esc(roomCode)}</span>`+players.map(p=>`<span class="pp" style="--pc:${p.c}"><i></i>${esc(p.name)} <b>${s[p.id]||0}</b></span>`).join("")}
 function apply(idx,pid,quiet){
-  idx.forEach(i=>{found.add(i);by[i]=pid;gf[gen[i]]=(gf[gen[i]]||0)+1;const el=$("s"+i);el.classList.add("ok");el.lastChild.textContent=names[i];if(role){el.style.setProperty("--pc",pcol(pid));el.classList.toggle("oth",pid!==me);el.title=pnm(pid)}showSprite(el);gUpd(gen[i])});
+  idx.forEach(i=>{found.add(i);by[i]=pid;gf[gen[i]]=(gf[gen[i]]||0)+1;const el=$("s"+i);el.classList.add("ok");el.lastChild.textContent=names[i];if(role){el.style.setProperty("--pc",pcol(pid));el.classList.add("pl");el.classList.toggle("me",pid===me);el.title=pnm(pid);let k=el.querySelector("i.pk");if(!k){k=document.createElement("i");k.className="pk";k.setAttribute("aria-hidden","true");el.insertBefore(k,el.lastChild)}k.textContent=[...String(pnm(pid)).trim()][0]||"?"}showSprite(el);gUpd(gen[i])});
   upd();rpl();
   if(!quiet&&role&&pid!==me)toast(pnm(pid)+": "+idx.map(i=>names[i]).join(", "));autosave();
 }
