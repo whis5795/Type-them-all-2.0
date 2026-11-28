@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Escríbelos todos – Quiz de nombres</title>
+<title>Escríbelos todos – Quiz Pokémon</title>
 <meta name="description" content="Escribe de memoria el nombre de todos los Pokémon, en solitario o en cooperativo en tiempo real.">
 <meta name="theme-color" content="#e8eef1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a1420" media="(prefers-color-scheme: dark)">
@@ -196,6 +196,66 @@ dialog input{width:100%;min-width:0;padding:12px 16px;border-radius:12px;border:
 .nb{border-radius:10px;padding:7px 14px;font-weight:700;background:transparent;color:inherit;border:1.5px solid currentColor}
 .nb.ok{background:var(--red);border-color:var(--red);color:#fff}
 [hidden]{display:none!important}
+
+/* ===== v4: modo «¿Quién es este Pokémon?» ===== */
+.gsel{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.pgopt{display:none;flex-wrap:wrap;gap:10px;margin:18px 0 0;max-width:680px}
+.hero.pgm .pgopt{display:flex}
+.hero.pgm .modes,.hero.pgm #sv{display:none}
+.hero.guest .gsel,.hero.guest .pgopt{display:none!important}
+.pgopt label{display:grid;gap:4px;font-size:12px;font-weight:700;color:var(--soft)}
+.pgopt .frm{flex:1 1 100%;margin:0}
+.pgopt select,#pg select{appearance:none;-webkit-appearance:none;padding:9px 30px 9px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--ink);font:inherit;font-weight:600;min-width:0}
+#pg{display:none;max-width:460px;margin:0 auto;padding:12px 0 24px}
+.pgtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 2px 10px}
+.pgtop small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.pgtop b{display:block;font:800 20px/1.1 "Unbounded","Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.04em}
+.pgteam{display:flex;gap:6px;font-weight:800;font-variant-numeric:tabular-nums}
+.pgteam span{flex:none;white-space:nowrap;padding:4px 11px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:14px}
+.pgteam .g{color:var(--ok);border-color:var(--ok)}.pgteam .b{color:var(--miss);border-color:var(--miss)}
+.pgpl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.pgrec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:6px 8px 6px 12px;border-radius:10px;background:var(--missbg);color:var(--miss);font-weight:700;font-size:13px}
+.pgstage{padding:12px;background:var(--card);border:1.5px solid var(--line);border-top:4px solid var(--red);border-radius:20px}
+.pgscreen{border-radius:18px;padding:10px 10px 12px;background:linear-gradient(145deg,#33363f,#1a1c22);box-shadow:inset 0 2px 5px rgba(255,255,255,.1),0 10px 26px rgba(0,0,0,.25)}
+.pgleds{display:flex;align-items:center;gap:6px;padding:0 4px 9px}
+.pglens{width:20px;height:20px;border-radius:50%;margin-right:4px;background:radial-gradient(circle at 35% 30%,#d3eaff,#3b82f6 55%,#1e3a8a);box-shadow:0 0 12px #3b82f6aa,inset 0 0 4px #0006}
+.pgled{width:7px;height:7px;border-radius:50%}
+.pgled.r{background:#ff5b4a;box-shadow:0 0 6px #ff5b4a}.pgled.y{background:#ffd23f;box-shadow:0 0 6px #ffd23f}.pgled.g{background:#46e08a;box-shadow:0 0 6px #46e08a}
+.pgscreen.loading .pglens{animation:pgblink .6s infinite alternate}
+@keyframes pgblink{to{box-shadow:0 0 22px #60a5fa;filter:brightness(1.4)}}
+.pglcd{position:relative;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 30% 18%,#fcf8ef,#e8e0d0);box-shadow:inset 0 4px 12px rgba(0,0,0,.22)}
+.pglcd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.03) 0 1px,transparent 1px 3px);pointer-events:none}
+#pgcv,#pgfx{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated}
+#pgfx{position:absolute;inset:0;pointer-events:none;z-index:2}
+#pgcv.pop{animation:pgpop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pgpop{from{transform:scale(.93);filter:brightness(1.4)}to{transform:none;filter:none}}
+#pgph,#pgld{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .35s;z-index:1}
+#pgph svg{width:42%;opacity:.16;filter:grayscale(1)}
+#pgph span{position:absolute;font-size:3.4rem;font-weight:800;color:#2a2d34;opacity:.28}
+.pgscreen:not(.empty) #pgph{opacity:0}
+#pgld{opacity:0;background:rgba(240,234,222,.7)}
+#pgld svg{width:24%;animation:pgspin 1s linear infinite}
+@keyframes pgspin{to{transform:rotate(360deg)}}
+.pgscreen.loading #pgld{opacity:1}
+.pgscreen.done{animation:pgglow 2.2s ease-in-out infinite}
+@keyframes pgglow{50%{box-shadow:inset 0 2px 5px rgba(255,255,255,.1),0 0 0 3px rgba(255,203,5,.55),0 0 30px rgba(255,203,5,.45)}}
+.pgsegs{display:flex;gap:5px;margin:14px 2px 10px}
+.pgsegs i{flex:1;height:7px;border-radius:4px;background:var(--line);transition:background .35s,transform .35s,box-shadow .35s}
+.pgsegs i.on{background:linear-gradient(90deg,var(--red),#ff8a5c)}
+.pgsegs i.cur{transform:scaleY(1.7);box-shadow:0 0 10px color-mix(in srgb,var(--red) 60%,transparent)}
+#pgstatus{text-align:center;font-size:15px;color:var(--soft);min-height:1.4em}
+#pgstatus b{color:var(--ink)}
+.pgname{text-align:center;font-size:1.75rem;font-weight:800;min-height:2.4rem;margin-top:6px;letter-spacing:.04em}
+.pgname span{display:inline-block;animation:pgletter .5s cubic-bezier(.2,1.6,.4,1) both}
+.pgname i{display:inline-block;width:.62em;height:1.05em;vertical-align:bottom;margin:0 .1em;border-bottom:3px solid var(--soft);opacity:.6;border-radius:2px}
+@keyframes pgletter{from{opacity:0;transform:translateY(14px) scale(.6);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+#pginp{width:100%;margin-top:12px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:18px;font-weight:700;text-align:center}
+#pginp.bad{border-color:var(--miss);background:var(--missbg);animation:pgshake .4s}
+@keyframes pgshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pgrow{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin-top:10px}
+.pgrow .ghost:disabled{opacity:.45}
+#pgres{display:none;margin-top:14px}
+@media (prefers-reduced-motion:reduce){.pgscreen,.pgscreen *,.pgname span{animation:none!important}}
 </style>
 </head>
 <body>
@@ -207,6 +267,8 @@ dialog input{width:100%;min-width:0;padding:12px 16px;border-radius:12px;border:
 <div>
 <p class="kicker"><svg aria-hidden="true"><use href="#ball"/></svg>Quiz de la Pokédex · 1025 especies</p>
 <h1 aria-label="Escríbelos todos"><span aria-hidden="true">Escríbelos</span><span aria-hidden="true">t<svg class="o"><use href="#ball"/></svg>d<svg class="o"><use href="#ball"/></svg>s</span></h1>
+<div class="gsel" id="gsel" role="group" aria-label="Modo de juego"><button class="chip" data-gm="all" aria-pressed="true"><i>Aa</i><strong>Escríbelos todos</strong></button><button class="chip" data-gm="pg" aria-pressed="false"><i>?</i><strong>¿Quién es este Pokémon?</strong><small>automático</small></button></div>
+<div class="pgopt" id="pgopt"><label>Pistas<select id="pgsec"><option value="parts">Por partes</option><option value="4">4 secciones</option><option value="8">8 secciones</option><option value="12">12 secciones</option></select></label><label>Velocidad<select id="pgspd"><option value="4">Rápida (4 s)</option><option value="7" selected>Normal (7 s)</option><option value="11">Lenta (11 s)</option></select></label><label>Rondas<select id="pgrnd"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option><option value="0">Sin fin</option></select></label><p class="frm">El Pokémon se revela solo. El primero en escribir su nombre gana los puntos (más cuanto antes) y suma un acierto para todo el equipo. Acepta nombre en inglés o en español. La región se elige abajo.</p></div>
 <div class="chips" id="chips" role="group" aria-label="Generaciones"></div>
 <div class="modes"><button class="tg" id="forms" aria-pressed="false">Incluir formas regionales</button></div>
 <button class="btn" id="start">Empezar</button>
@@ -215,6 +277,7 @@ dialog input{width:100%;min-width:0;padding:12px 16px;border-radius:12px;border:
 <p class="gl">Multijugador cooperativo</p>
 <div class="resume" id="resume" hidden><p><strong>¿Te saliste por accidente?</strong><br><span id="rtxt"></span></p><div class="tgs"><button class="tg act" id="resumeb">Reconectar a la partida</button><button class="ghost" id="forget">Olvidar</button></div></div>
 <div id="mp-off"><input id="pname" maxlength="14" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off">
+<p class="pals-t" style="margin-top:2px">Tu color</p><div class="pals" id="pal0" role="radiogroup" aria-label="Tu color"></div>
 <button class="tg act" id="host">Crear sala</button>
 <div class="join" style="margin-top:12px"><input id="jcode" maxlength="5" placeholder="Código de sala" aria-label="Código de sala" autocomplete="off" autocapitalize="characters"><button class="tg act" id="join">Unirse</button></div></div>
 <div id="mp-on" hidden><div class="code" id="code"></div><div class="pls" id="mpl"></div><p class="pals-t">Tu color</p><div class="pals" id="pal" role="radiogroup" aria-label="Tu color"></div><div class="tgs"><button class="ghost" id="copy">Copiar enlace</button><button class="ghost" id="recl" hidden>Reconectar</button><button class="ghost" id="leave">Salir de la sala</button></div></div>
@@ -231,6 +294,7 @@ dialog input{width:100%;min-width:0;padding:12px 16px;border-radius:12px;border:
 <div class="pl" id="pl"></div>
 <div class="rec" id="rec" role="alert"><span>Sin conexión con la sala</span><button class="ghost" id="recb">Reconectar</button></div>
 <div class="panel" id="panel" inert><div class="pin"><div class="pbody">
+<p class="frm" id="optnote" style="margin:0 0 4px" hidden></p>
 <p class="gl">Pantalla</p>
 <div class="tgs"><button class="tg" data-o="sil" aria-pressed="false">Siluetas</button><button class="tg" data-o="num" aria-pressed="true">Números</button><button class="tg" data-o="hint" aria-pressed="false">Pista: inicial</button><button class="tg" data-o="onlyp" aria-pressed="false">Solo pendientes</button><button class="tg" data-o="osc" aria-pressed="true">Alternar sprites</button><button class="tg" data-o="fz" aria-pressed="true">Autocorrector</button><button class="tg" data-o="jump" aria-pressed="false">Ir al Pokémon</button><button class="tg act" id="fsbtn">Pantalla completa</button></div>
 <p class="gl">Marcadores</p>
@@ -244,6 +308,21 @@ dialog input{width:100%;min-width:0;padding:12px 16px;border-radius:12px;border:
 </div>
 <div class="msg" id="msg" role="status"></div>
 <div id="grid"></div>
+<section id="pg" aria-label="¿Quién es este Pokémon?">
+<div class="pgtop"><div><small>Cooperativo</small><b id="pground">Preparando…</b></div><div class="pgteam" id="pgteam"></div></div>
+<div class="pgpl" id="pgpl"></div>
+<div class="pgrec" id="pgrec" role="alert" hidden><span>Sin conexión con la sala</span><button class="ghost" id="pgrecb">Reconectar</button></div>
+<div class="pgstage">
+<div class="pgscreen empty loading" id="pgscreen"><div class="pgleds"><div class="pglens"></div><i class="pgled r"></i><i class="pgled y"></i><i class="pgled g"></i></div>
+<div class="pglcd"><canvas id="pgcv" width="288" height="288"></canvas><canvas id="pgfx" width="288" height="288"></canvas><div id="pgph"><svg><use href="#ball"/></svg><span>?</span></div><div id="pgld"><svg><use href="#ball"/></svg></div></div></div>
+<div class="pgsegs" id="pgsegs"></div>
+<div id="pgstatus" role="status"></div>
+<div class="pgname" id="pgname" aria-live="polite">???</div>
+</div>
+<input id="pginp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe el nombre…" aria-label="Nombre del Pokémon">
+<div class="pgrow" id="pgrow"><button class="ghost" id="pgskip">Pasar</button><select id="pgview" aria-label="Vista"><option value="normal">Colores</option><option value="sil">Silueta</option><option value="bw">Blanco y negro</option><option value="pal">Paleta</option></select><button class="ghost" id="pgend">Terminar</button></div>
+<div id="pgres"></div>
+</section>
 </main>
 <dialog id="frd" aria-labelledby="frt"><div class="frh"><h3 id="frt">Amigos</h3><button class="ghost" id="frx" aria-label="Cerrar">✕</button></div>
 <p class="gl">Tu código de amigo</p><div class="frme"><span class="code" id="myid"></span><button class="ghost" id="frcopy">Copiar enlace</button></div>
@@ -333,11 +412,11 @@ function start(keep){
     html+="</div></section>"});
   if(map.nidoranf)map.nidoran=map.nidoranf.concat(map.nidoranm);
   $("grid").innerHTML=html;
-  $("gtg").innerHTML=gs.map(g=>`<button class="tg" data-g="${g}" aria-pressed="true"${gs.length<2||role?" disabled":""}>${REG[g]}</button>`).join("");
+  $("gtg").innerHTML=gs.map(g=>`<button class="tg" data-g="${g}" aria-pressed="true"${gs.length<2||role==="guest"?" disabled":""}>${REG[g]}</button>`).join("");
   on=true;acc=0;t0=Date.now();paused=false;clearInterval(iv);iv=setInterval(tick,500);tick();
-  $("hero").style.display="none";$("bar").style.display="grid";$("msg").style.display="none";
+  pgStop();$("hero").style.display="none";$("bar").style.display="grid";$("msg").style.display="none";
   $("pause").textContent="Pausar";$("pause").disabled=!!role;$("giveup").disabled=role==="guest";$("giveup").textContent="Rendirme";panel(false);
-  $("inp").value="";$("inp").placeholder=PH;$("inp").disabled=false;sil();upd();rpl();if(!keep)window.scrollTo(0,0);$("inp").focus();
+  $("inp").value="";$("inp").placeholder=PH;$("inp").disabled=false;sil();upd();rpl();lockOpts();if(!keep)window.scrollTo(0,0);$("inp").focus();
 }
 function toHero(){on=false;clearInterval(iv);$("bar").style.display="none";$("hero").style.display="grid";$("msg").style.display="none";$("grid").innerHTML="";live.clear();window.scrollTo(0,0)}
 function end(){
@@ -350,12 +429,26 @@ function end(){
   $("again").onclick=toHero;
   m.scrollIntoView({block:"nearest"});
 }
-$("start").onclick=()=>{if(role==="guest")return;if(sv()&&!confirm("Ya tienes una partida guardada. Si empiezas una nueva, se reemplazará. ¿Continuar?"))return;start();if(role==="host")bc({t:"init",mode,forms:opt.forms,found:[],ms:0});saveGame()};
+$("start").onclick=()=>{if(role==="guest")return;if(gameType==="pg")return pgStart();if(sv()&&!confirm("Ya tienes una partida guardada. Si empiezas una nueva, se reemplazará. ¿Continuar?"))return;start();if(role==="host")bc({t:"init",mode,forms:opt.forms,found:[],ms:0,o:optSnap(),h:[...hid]});saveGame()};
 $("giveup").onclick=()=>{const b=$("giveup");if(armed){armed=false;endAll();return}armed=true;b.textContent="¿Seguro? Toca otra vez";setTimeout(()=>{armed=false;if(on)b.textContent="Rendirme"},3000)};
 $("pause").onclick=()=>{if(!on)return;if(paused){paused=false;t0=Date.now();$("inp").disabled=false;$("pause").textContent="Pausar";$("inp").focus()}else{acc+=Date.now()-t0;paused=true;$("inp").disabled=true;$("pause").textContent="Reanudar"}tick()};
-$("panel").addEventListener("click",e=>{const b=e.target.closest(".tg");if(!b)return;
-  if(b.dataset.o){const o=b.dataset.o;opt[o]=!opt[o];b.setAttribute("aria-pressed",opt[o]);if(CLS[o])document.body.classList.toggle(CLS[o][0],CLS[o][1]?!opt[o]:opt[o]);if(o==="sil")sil();if(o==="osc"&&!opt.osc)live.forEach(x=>{x.i=0;swap(x,x.v[0])});upd()}
-  else if(b.dataset.g){const g=+b.dataset.g;if(hid.has(g))hid.delete(g);else if(playing.length-hid.size>1)hid.add(g);else return;b.setAttribute("aria-pressed",!hid.has(g));$("g"+g).hidden=hid.has(g);upd();const[t,f]=stats();if(on&&f===t)end()}});
+$("panel").addEventListener("click",e=>{const b=e.target.closest(".tg");if(!b||!(b.dataset.o||b.dataset.g))return;
+  if(role==="guest")return toast("Solo el anfitrión puede cambiar las opciones.");
+  if(b.dataset.o)applyOpts({[b.dataset.o]:!opt[b.dataset.o]});
+  else{const g=+b.dataset.g,h=new Set(hid);if(h.has(g))h.delete(g);else if(playing.length-hid.size>1)h.add(g);else return;applyOpts(null,[...h])}
+  if(role==="host"){bc({t:"opt",o:optSnap(),h:[...hid]});autosave()}
+  if(b.dataset.g){const[t,f]=stats();if(on&&f===t)endAll()}});
+/* Opciones de partida: las fija el anfitrión y se aplican a toda la sala */
+const OKO=["num","onlyp","hint","time","cnt","sil","rem","osc","fz","jump"];
+const optSnap=()=>{const o={};OKO.forEach(k=>o[k]=!!opt[k]);return o};
+function applyOpts(o,h){o=o&&typeof o==="object"?o:{};const wasOsc=opt.osc;
+  OKO.forEach(k=>{if(typeof o[k]!=="boolean")return;opt[k]=o[k];const b=document.querySelector('[data-o="'+k+'"]');if(b)b.setAttribute("aria-pressed",o[k]);if(CLS[k])document.body.classList.toggle(CLS[k][0],CLS[k][1]?!o[k]:o[k])});
+  if(Array.isArray(h)){const w=new Set(h.map(Number).filter(x=>playing.includes(x)));if(w.size>=playing.length)w.clear();
+    playing.forEach(g=>{const x=w.has(g);if(x)hid.add(g);else hid.delete(g);const el=$("g"+g);if(el)el.hidden=x;const b=document.querySelector('[data-g="'+g+'"]');if(b)b.setAttribute("aria-pressed",!x)})}
+  if(wasOsc&&!opt.osc)live.forEach(x=>{x.i=0;swap(x,x.v[0])});
+  sil();upd()}
+function lockOpts(){const g=role==="guest";document.querySelectorAll("#panel [data-o],#panel [data-g]").forEach(b=>{b.disabled=g||(!!b.dataset.g&&playing.length<2)});
+  const n=$("optnote");n.hidden=!role;n.textContent=g?"Las opciones las elige el anfitrión y se aplican a toda la sala.":"Las opciones que cambies se aplican a todos los jugadores de la sala."}
 let fzT;
 const lev=(a,b)=>{const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j),pp=[],c;for(let i=1;i<=m;i++){c=[i];for(let j=1;j<=n;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],pp[j-2]+1)}pp=p;p=c}return p[n]};
 function pulse(i){const el=$("s"+i);if(!el)return;el.classList.remove("jmp");void el.offsetWidth;el.classList.add("jmp");clearTimeout(el._j);el._j=setTimeout(()=>el.classList.remove("jmp"),1300)}
@@ -418,7 +511,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden||!role)retu
 const okI=x=>Number.isInteger(x)&&x>=0&&x<names.length;
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2400)}
 function scoreLine(){const s={};by.forEach(p=>s[p]=(s[p]||0)+1);return players.concat(past.filter(p=>s[p.id])).map(p=>esc(p.name)+" "+(s[p.id]||0)).join(", ")}
-function rpl(){const el=$("pl");if(!role){el.style.display="none";return}const s={};by.forEach(p=>s[p]=(s[p]||0)+1);el.style.display="flex";
+function rpl(){if(pgOn)pgScoreUI();const el=$("pl");if(!role){el.style.display="none";return}const s={};by.forEach(p=>s[p]=(s[p]||0)+1);el.style.display="flex";
   el.innerHTML=`<span class="pp">Sala ${esc(roomCode)}</span>`+players.map(p=>`<span class="pp" style="--pc:${p.c}"><i></i>${esc(p.name)} <b>${s[p.id]||0}</b></span>`).join("")}
 function apply(idx,pid,quiet){
   idx.forEach(i=>{found.add(i);by[i]=pid;gf[gen[i]]=(gf[gen[i]]||0)+1;const el=$("s"+i);el.classList.add("ok");el.lastChild.textContent=names[i];if(role){el.style.setProperty("--pc",pcol(pid));el.classList.add("own");el.title=pnm(pid);let k=el.querySelector("i.pk");if(!k){k=document.createElement("i");k.className="pk";k.setAttribute("aria-hidden","true");el.insertBefore(k,el.lastChild)}}showSprite(el);gUpd(gen[i])});
@@ -428,34 +521,42 @@ function apply(idx,pid,quiet){
 function claim(idx,pid){idx=idx.filter(i=>!found.has(i));if(!idx.length)return;apply(idx,pid);if(role==="host"){bc({t:"found",i:idx,p:pid});saveSess()}const[t,f]=stats();if(f===t)endAll()}
 function endAll(){if(role==="host")bc({t:"end"});end()}
 function recolor(){found.forEach(i=>{const el=$("s"+i);if(el&&el.classList.contains("own"))el.style.setProperty("--pc",pcol(by[i]))})}
-function setCol(pid,c){const pl=players.find(p=>p.id===pid);if(!pl||!PCOL.includes(c)||players.some(p=>p.id!==pid&&p.c===c)){sendLobby();return}pl.c=c;sendLobby()}
-function pick(c){if(role==="host")setCol(me,c);else if(role==="guest"&&hostConn&&hostConn.open)hostConn.send({t:"color",c})}
+function setCol(pid,c){const pl=players.find(p=>p.id===pid);if(!pl||!PCOL.includes(c)||players.some(p=>p.id!==pid&&p.c===c)){sendLobby();return false}pl.c=c;sendLobby();return true}
+function pick(c){if(role==="host"){if(!setCol(me,c))return}else if(role==="guest"&&hostConn&&hostConn.open)hostConn.send({t:"color",c});else return;prof.c=c;svProf();rpal0()}
 function rpal(){const mc=(players.find(p=>p.id===me)||{}).c;$("pal").innerHTML=PCOL.map(c=>{const t=players.some(p=>p.id!==me&&p.c===c);return`<button class="sw" style="--c:${c}" role="radio" aria-checked="${c===mc}" aria-label="Color ${c}" data-c="${c}"${t?" disabled":""}></button>`}).join("")}
 $("pal").onclick=e=>{const b=e.target.closest(".sw");if(b&&!b.disabled)pick(b.dataset.c)};
-function rlobby(){rpal();recolor();$("mpl").innerHTML=players.map(p=>`<span class="pp" style="--pc:${p.c}"><i></i>${esc(p.name)}</span>`).join("");mpmsg(role==="host"?"Comparte el código. Cuando estéis todos, pulsa Empezar.":"Conectado. Esperando a que el anfitrión empiece.")}
-function showLobby(code){roomCode=code;$("mp-off").hidden=true;$("mp-on").hidden=false;$("code").textContent=code;$("hero").classList.toggle("guest",role==="guest");rlobby();rpl();saveSess();renderResume()}
+function rlobby(){rpal();recolor();$("mpl").innerHTML=players.map(p=>`<span class="pp" style="--pc:${p.c}"><i></i>${esc(p.name)}</span>`).join("");mpmsg(role==="host"?"Comparte el código. Cuando estéis todos, pulsa Empezar.":"Conectado. Esperando a que el anfitrión elija las opciones y empiece.")}
+function showLobby(code){roomCode=code;$("mp-off").hidden=true;$("mp-on").hidden=false;$("code").textContent=code;$("hero").classList.toggle("guest",role==="guest");rlobby();rpl();lockOpts();saveSess();renderResume()}
 function leave(){saveSess();clearInterval(hb);clearTimeout(jt);const p=peer;peer=null;role=null;hostConn=null;lostF=joinedOk=false;if(p)try{p.destroy()}catch(e){}conns.clear();players=[];past=[];ghosts=new Map();tokOf=new Map();roomCode="";showRec(false);
   $("mp-off").hidden=false;$("mp-on").hidden=true;$("hero").classList.remove("guest");$("join").disabled=false;mpmsg("");rpl();renderResume();
-  if(on){$("pause").disabled=false;$("giveup").disabled=false}}
+  if(on){$("pause").disabled=false;$("giveup").disabled=false}lockOpts();if(pgOn)pgBack()}
 $("leave").onclick=leave;
 function sendLobby(){past=[...ghosts.values()];conns.forEach((c,pid)=>c.open&&c.send({t:"lobby",me:pid,players,gh:past}));rlobby();rpl();saveSess()}
 function hostData(c,d){if(!d||typeof d!=="object")return;
   if(d.t==="hello"&&c.pid===undefined){
     const tok=chk(/^[a-z0-9]{8,32}$/,d.tok)?d.tok:rnd(20,TK),name=String(d.name||"Jugador").slice(0,14);
     let pid=[...tokOf].find(x=>x[1]===tok);pid=pid&&pid[0];
+    let taken=false;
     if(pid!==undefined){const o=conns.get(pid);if(o&&o!==c){o.stale=true;o.close()}players.find(p=>p.id===pid).name=name}
     else{if(players.length>=6){c.close();return}
-      let pl=ghosts.get(tok);if(pl){ghosts.delete(tok);pl.name=name}else{const n=nextPid++;pl={id:n,name,c:freeCol()}}
+      let pl=ghosts.get(tok);
+      if(pl){ghosts.delete(tok);pl.name=name;if(players.some(q=>q.c===pl.c))pl.c=freeCol()}
+      else{const n=nextPid++,want=PCOL.includes(d.c)?d.c:null,ok=want&&!players.some(q=>q.c===want);taken=!!want&&!ok;pl={id:n,name,c:ok?want:freeCol()}}
       pid=pl.id;players.push(pl);tokOf.set(pid,tok)}
-    c.pid=pid;conns.set(pid,c);sendLobby();
-    if(on)c.send({t:"init",mode,forms:opt.forms,found:snap(),ms:elapsed()})}
-  else if(d.t==="color"&&c.pid!==undefined){setCol(c.pid,d.c)}
+    c.pid=pid;conns.set(pid,c);sendLobby();if(taken)c.send({t:"ctaken"});
+    if(on)c.send({t:"init",mode,forms:opt.forms,found:snap(),ms:elapsed(),o:optSnap(),h:[...hid]})
+    if(pgH&&pgOn)pgSync(c)}
+  else if(d.t==="color"&&c.pid!==undefined){if(!setCol(c.pid,d.c))c.send({t:"ctaken"})}
   else if(d.t==="claim"&&c.pid!==undefined&&on&&Array.isArray(d.i))claim(d.i.filter(okI),c.pid);
-  else if(d.t==="sync"&&c.pid!==undefined&&on)c.send({t:"sync",f:snap()})}
-function guestData(d){if(!d||typeof d!=="object")return;last=Date.now();
+  else if(d.t==="sync"&&c.pid!==undefined&&on)c.send({t:"sync",f:snap()})
+  else if(d.t==="pgg"&&c.pid!==undefined&&pgH&&typeof d.s==="string")pgGuess(c.pid,d.s,+d.f||0)
+  else if(d.t==="pgs"&&c.pid!==undefined&&pgH)pgSkip(c.pid)}
+function guestData(d){if(!d||typeof d!=="object")return;last=Date.now();if(typeof d.t==="string"&&d.t.startsWith("pg")){pgApply(d);return}
   if(d.t==="lobby"&&Array.isArray(d.players)){role="guest";me=+d.me||0;players=d.players.slice(0,6).map(sp);past=(Array.isArray(d.gh)?d.gh:[]).slice(0,30).map(sp);joinedOk=true;lostF=false;showRec(false);showLobby(roomCode);clearTimeout(jt);beat()}
   else if(d.t==="init"){mode=/^[1-9]$/.test(String(d.mode))?String(d.mode):"all";opt.forms=!!d.forms;$("forms").setAttribute("aria-pressed",opt.forms);start(on);
-    if(Array.isArray(d.found))d.found.forEach(x=>{if(Array.isArray(x)&&okI(x[0]))apply([x[0]],+x[1]||0,true)});acc=+d.ms||0;t0=Date.now();tick()}
+    if(Array.isArray(d.found))d.found.forEach(x=>{if(Array.isArray(x)&&okI(x[0]))apply([x[0]],+x[1]||0,true)});acc=+d.ms||0;t0=Date.now();tick();applyOpts(d.o,d.h)}
+  else if(d.t==="opt"&&on)applyOpts(d.o,d.h)
+  else if(d.t==="ctaken"){const m=players.find(p=>p.id===me);if(m){prof.c=m.c;svProf();rpal0()}toast("Ese color ya estaba ocupado. Puedes elegir otro en la sala.")}
   else if(d.t==="found"&&on&&Array.isArray(d.i)){const ii=d.i.filter(x=>okI(x)&&!found.has(x));if(ii.length)apply(ii,+d.p||0)}
   else if(d.t==="sync"&&on&&Array.isArray(d.f)){const m={};d.f.forEach(x=>{if(Array.isArray(x)&&okI(x[0])&&!found.has(x[0]))(m[+x[1]||0]=m[+x[1]||0]||[]).push(x[0])});for(const q in m)apply(m[q],+q,true)}
   else if(d.t==="end")end()}
@@ -468,14 +569,18 @@ const sp=p=>({id:+(p&&p.id)||0,name:String(p&&p.name||"Jugador").slice(0,14),c:c
 const prof=Object.assign({friends:[]},store.get(PK)||{});
 prof.tok=chk(/^[a-z0-9]{8,32}$/,prof.tok)?prof.tok:rnd(20,TK);prof.uid=chk(/^[A-Z0-9]{6}$/,prof.uid)?prof.uid:rnd(6,CH);
 prof.friends=(Array.isArray(prof.friends)?prof.friends:[]).filter(f=>f&&chk(/^[A-Z0-9]{6}$/,f.id)).map(f=>({id:f.id,name:String(f.name||"Amigo").slice(0,14)}));
+prof.c=PCOL.includes(prof.c)?prof.c:PCOL[Math.floor(Math.random()*PCOL.length)];
 const svProf=()=>store.set(PK,prof);svProf();
+function rpal0(){$("pal0").innerHTML=PCOL.map(c=>`<button class="sw" style="--c:${c}" role="radio" aria-checked="${c===prof.c}" aria-label="Color ${c}" data-c="${c}"></button>`).join("")}
+$("pal0").onclick=e=>{const b=e.target.closest(".sw");if(!b)return;prof.c=b.dataset.c;svProf();rpal0()};
+rpal0();
 function saveSess(){if(!role||!roomCode)return;const s={role,code:roomCode,name:nm(),ts:Date.now()};
   if(role==="host"){s.nextPid=nextPid;s.players=players;s.toks=[...tokOf];s.ghosts=[...ghosts];if(on)s.game=gameState()}
   store.set(SK,s)}
 addEventListener("pagehide",saveSess);
 function sess(){const s=store.get(SK);return s&&chk(/^[A-Z0-9]{5}$/,s.code)&&Date.now()-(+s.ts||0)<216e5?s:null}
 function renderResume(){const s=role?null:sess();const v=sv();$("resume").hidden=!s||!!(v&&v.host&&v.host.code===s.code);if(s)$("rtxt").textContent=(s.role==="host"?"Eras anfitrión de la sala ":"Estabas en la sala ")+s.code}
-function showRec(v){$("rec").classList.toggle("show",v);$("recl").hidden=!v}
+function showRec(v){$("rec").classList.toggle("show",v);$("recl").hidden=!v;$("pgrec").hidden=!v}
 function lost(msg){if(role!=="guest"||lostF)return;lostF=true;clearInterval(hb);clearTimeout(jt);const h=hostConn,p=peer;hostConn=peer=null;try{h&&h.close()}catch(e){}try{p&&p.destroy()}catch(e){}showRec(true);mpmsg(msg||"Se perdió la conexión con la sala. Pulsa «Reconectar».")}
 function failJoin(msg){clearTimeout(jt);const p=peer;peer=null;hostConn=null;if(p)try{p.destroy()}catch(e){}$("join").disabled=false;if(role==="guest")lost(msg);else{roomCode="";mpmsg(msg)}}
 async function joinRoom(code){
@@ -488,7 +593,7 @@ async function joinRoom(code){
   clearTimeout(jt);jt=setTimeout(()=>failJoin("No se pudo conectar con la sala. Inténtalo de nuevo."),12000);
   p.on("disconnected",redial);
   p.on("open",()=>{if(hostConn||peer!==p)return;const hc=hostConn=p.connect("escribelos-"+code,{reliable:true,serialization:"json"});
-    hc.on("open",()=>hc.send({t:"hello",name:nm(),tok:prof.tok}));hc.on("data",guestData);
+    hc.on("open",()=>hc.send({t:"hello",name:nm(),tok:prof.tok,c:prof.c}));hc.on("data",guestData);
     hc.on("close",()=>{if(hostConn!==hc)return;if(role==="guest")lost();else failJoin("La sala no aceptó la conexión (¿está llena?).")})});
   p.on("error",er=>{if(joinedOk||peer!==p)return;failJoin(er.type==="peer-unavailable"?"No existe una sala con ese código (o el anfitrión aún no ha vuelto).":"Error de conexión ("+er.type+")")})}
 function restoreGame(g){mode=/^[1-9]$/.test(String(g.mode))?String(g.mode):"all";opt.forms=!!g.forms;$("forms").setAttribute("aria-pressed",opt.forms);start();
@@ -498,7 +603,7 @@ async function makeHost(code,rs,n=0){
   try{await loadPeer()}catch(e){return mpmsg(LOADERR)}
   if(peer)try{peer.destroy()}catch(e){}
   mpmsg(rs?"Recuperando sala…":"Creando sala…");const p=peer=new Peer("escribelos-"+code);
-  p.on("open",()=>{if(role==="host"||peer!==p)return;role="host";me=0;players=[{id:0,name:nm(),c:PCOL[0]}];ghosts=new Map();tokOf=new Map();nextPid=1;
+  p.on("open",()=>{if(role==="host"||peer!==p)return;role="host";me=0;players=[{id:0,name:nm(),c:prof.c}];ghosts=new Map();tokOf=new Map();nextPid=1;
     if(rs){nextPid=+rs.nextPid||1;(rs.ghosts||[]).forEach(x=>{if(Array.isArray(x)&&x[1])ghosts.set(x[0],sp(x[1]))});(rs.players||[]).forEach(q=>{const t=(rs.toks||[]).find(x=>x[0]===q.id);if(q.id&&t)ghosts.set(t[1],sp(q))})}
     showLobby(code);beat();if(rs&&rs.game)restoreGame(rs.game);saveSess()});
   p.on("disconnected",redial);
@@ -537,7 +642,7 @@ function presData(c,d){if(!d||typeof d!=="object")return;const id=String(d.id||"
   else if(d.t==="inv"&&fOf(id)&&chk(/^[A-Z0-9]{5}$/,d.code)){say({t:"ok"});notice({key:"inv"+id,text:fName(id)+" te invita a su sala",ok:"Unirme",yes:()=>joinInvite(d.code)})}}
 function joinInvite(code){if(role&&roomCode===code)return toast("Ya estás en esa sala");
   if(on&&!confirm(role?"Saldrás de tu sala actual. ¿Continuar?":"Se perderá tu partida actual. ¿Unirte a la sala?"))return;
-  if(role)leave();if(on)toHero();if($("frd").open)$("frd").close();$("jcode").value=code;joinRoom(code)}
+  if(role)leave();if(on)toHero();if(pgOn)pgBack();if($("frd").open)$("frd").close();$("jcode").value=code;joinRoom(code)}
 async function addFriend(v){const raw=String(v).toUpperCase(),m=/AMIGO=([A-Z0-9]{6})/.exec(raw)||/^\s*([A-Z0-9]{6})\s*$/.exec(raw);
   if(!m)return frMsg("Código no válido: son 6 letras o números.");const id=m[1];
   if(id===prof.uid)return frMsg("Ese es tu propio código.");if(fOf(id))return frMsg("Ya es tu amigo.");
@@ -569,10 +674,7 @@ function delSave(){store.del(SV);renderSaved()}
 setInterval(()=>{if(on&&!paused)saveGame()},15000);
 addEventListener("pagehide",()=>saveGame());
 document.addEventListener("visibilitychange",()=>{if(document.hidden)saveGame()});
-function restoreExtra(g){const o=g.opt&&typeof g.opt==="object"?g.opt:{};
-  Object.keys(CLS).concat(["sil","rem","osc","fz","jump"]).forEach(k=>{if(typeof o[k]!=="boolean")return;opt[k]=o[k];const b=document.querySelector('[data-o="'+k+'"]');if(b)b.setAttribute("aria-pressed",o[k]);if(CLS[k])document.body.classList.toggle(CLS[k][0],CLS[k][1]?!o[k]:o[k])});
-  (Array.isArray(g.hid)?g.hid:[]).forEach(x=>{x=+x;if(playing.includes(x)&&!hid.has(x)&&playing.length-hid.size>1){hid.add(x);$("g"+x).hidden=true;const b=document.querySelector('[data-g="'+x+'"]');if(b)b.setAttribute("aria-pressed","false")}});
-  sil();upd();const[t,f]=stats();if(f===t)end()}
+function restoreExtra(g){applyOpts(g.opt,g.hid);const[t,f]=stats();if(f===t)end()}
 function loadGame(){const s=sv();if(!s)return renderSaved();
   if(role)return toast("Sal de la sala antes de cargar una partida guardada.");
   if(s.host)makeHost(s.host.code,Object.assign({},s.host,{game:s.game}));else restoreGame(s.game)}
@@ -615,6 +717,357 @@ renderSaved();
 renderResume();
 if(prof.friends.length||prof.seen)initPres();
 {const m=/^#amigo=([A-Z0-9]{6})$/i.exec(location.hash);if(m)openFr(m[1].toUpperCase())}
+/* ===== Modo «¿Quién es este Pokémon?»: automático, cooperativo y multijugador ===== */
+let gameType="all",pgOn=false,pgH=null,pgCfg=null,pgTok=0,pgFz,pgAnim=0,pgRaf=0,pgPt=[],pgArm=false;
+const pgC={r:0,id:0,rgba:null,steps:[],box:null,k:0,prevK:0,over:false,live:false,h:"",hp:"",name:"",ready:null,sc:{},ok:0,bad:0,tot:0,v:0,fin:false};
+const PGLAB={tail:"Cola",leg:"Patas",arm:"Brazos",wing:"Alas",ear:"Orejas / cuernos"},PGCOLS=["#ffcb05","#ffffff","#e3350d","#3b82f6","#ff8fa3"];
+const pgCv=$("pgcv"),pgCtx=pgCv.getContext("2d"),pgFx=$("pgfx"),pgFctx=pgFx.getContext("2d"),pgRM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+pgCtx.imageSmoothingEnabled=false;
+const pgIsL=c=>/[\p{L}\p{N}♀♂]/u.test(c),pgEsc=c=>c===" "?"&nbsp;":esc(c);
+function pgSegment(rgba,rf){
+  const W=96,N=W*W,INF=1e9;
+  const m=new Uint8Array(N);let area=0;
+  for(let i=0;i<N;i++)if(rgba[i*4+3]>20){m[i]=1;area++}
+  const r=Math.max(2.2,(rf||0.11)*Math.sqrt(area));
+  const nb8=[[-1,0,1],[1,0,1],[0,-1,1],[0,1,1],[-1,-1,1.414],[1,-1,1.414],[-1,1,1.414],[1,1,1.414]];
+  function chamfer(d,allow,passes){
+    for(let p=0;p<passes;p++){
+      let ch=false;
+      for(let y=0;y<W;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!allow[i])continue;
+        for(const [dx,dy,w] of [[-1,0,1],[0,-1,1],[-1,-1,1.414],[1,-1,1.414]]){const xx=x+dx,yy=y+dy;
+          if(xx<0||yy<0||xx>=W||yy>=W){if(allow===m){}continue}
+          const v=d[yy*W+xx]+w;if(v<d[i]){d[i]=v;ch=true}}}
+      for(let y=W-1;y>=0;y--)for(let x=W-1;x>=0;x--){const i=y*W+x;if(!allow[i])continue;
+        for(const [dx,dy,w] of [[1,0,1],[0,1,1],[1,1,1.414],[-1,1,1.414]]){const xx=x+dx,yy=y+dy;
+          if(xx<0||yy<0||xx>=W||yy>=W)continue;
+          const v=d[yy*W+xx]+w;if(v<d[i]){d[i]=v;ch=true}}}
+      if(!ch)break;
+    }
+  }
+  // distancia al fondo (el borde de la imagen cuenta como fondo)
+  const d=new Float32Array(N);
+  for(let i=0;i<N;i++)d[i]=m[i]?INF:0;
+  for(let i=0;i<N;i++){if(m[i]){const x=i%W,y=(i/W)|0;if(x==0||y==0||x==W-1||y==W-1)d[i]=1}}
+  chamfer(d,m,2);
+  // erosión -> mayor componente
+  const e=new Uint8Array(N);for(let i=0;i<N;i++)e[i]=m[i]&&d[i]>=r?1:0;
+  function label(mask){
+    const lab=new Int32Array(N).fill(-1),comps=[];
+    for(let s=0;s<N;s++){if(!mask[s]||lab[s]>=0)continue;
+      const id=comps.length,st=[s],list=[];lab[s]=id;
+      while(st.length){const i=st.pop();list.push(i);const x=i%W,y=(i/W)|0;
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=W)continue;
+          const j=yy*W+xx;if(mask[j]&&lab[j]<0){lab[j]=id;st.push(j)}}}
+      comps.push(list)}
+    return comps}
+  let comps=label(e);
+  if(!comps.length){const all=[];for(let i=0;i<N;i++)if(m[i])all.push(i);return {m,core:m,area,parts:[],cb:pgBox(all),coreArea:all.length}}
+  comps.sort((a,b)=>b.length-a.length);
+  const seed=new Uint8Array(N);
+  // núcleo = mayor componente (+ componentes grandes cercanos en tamaño, p. ej. cuerpo en dos mitades)
+  comps.forEach((c,k)=>{if(k==0||c.length>comps[0].length*0.35)c.forEach(i=>seed[i]=1)});
+  // dilatación geodésica dentro de la máscara
+  const g=new Float32Array(N);for(let i=0;i<N;i++)g[i]=seed[i]?0:INF;
+  chamfer(g,m,8);
+  const core=new Uint8Array(N);for(let i=0;i<N;i++)core[i]=m[i]&&g[i]<=r+0.6?1:0;
+  // restos -> apéndices
+  const rest=new Uint8Array(N);for(let i=0;i<N;i++)rest[i]=m[i]&&!core[i]?1:0;
+  const pcs=label(rest),parts=[];
+  for(const list of pcs){
+    if(list.length<16){list.forEach(i=>core[i]=1);continue}
+    const set=new Set(list);let ax=0,ay=0,an=0;
+    for(const i of list){const x=i%W,y=(i/W)|0;let adj=false;
+      for(let dy=-1;dy<=1&&!adj;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=W)continue;if(core[yy*W+xx]){adj=true;break}}
+      if(adj){ax+=x;ay+=y;an++}}
+    const b=pgBox(list);
+    if(!an){ // flotante: punto del núcleo más cercano al centro de la parte
+      let bd=INF,cx=b.x0+b.w/2,cy=b.y0+b.h/2;
+      for(let i=0;i<N;i++)if(core[i]){const x=i%W,y=(i/W)|0,dd=(x-cx)**2+(y-cy)**2;if(dd<bd){bd=dd;ax=x;ay=y}}
+      an=1}
+    parts.push({pix:list,box:b,att:{x:ax/an,y:ay/an},size:list.length});
+  }
+  const cl=[];for(let i=0;i<N;i++)if(core[i])cl.push(i);
+  return {m,core,area,parts,cb:pgBox(cl),coreArea:cl.length};
+}
+function pgBox(list){let x0=99,y0=99,x1=-1,y1=-1;for(const i of list){const x=i%96,y=(i/96)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return {x0,y0,w:x1-x0+1,h:y1-y0+1}}
+function pgClassify(p,cb,ca){
+  const v=(p.att.y-cb.y0)/cb.h,b=p.box,bot=b.y0+b.h,cbot=cb.y0+cb.h,fr=p.size/ca;
+  if(v<0.3&&fr<0.12&&b.y0<cb.y0+cb.h*0.3)return "ear";
+  if(v>0.66&&bot>cbot-cb.h*0.1&&b.h>=b.w*0.8)return "leg";
+  if(fr>0.1&&v<0.62)return "wing";
+  if(v>=0.5)return "tail";
+  return "arm";
+}
+function pgRng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function pgShuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pgParts(d){
+  const s=pgSegment(d),out=[],T={tail:[],leg:[],arm:[],wing:[],ear:[]};
+  s.parts.forEach(p=>T[pgClassify(p,s.cb,s.coreArea)].push(...p.pix));
+  for(const t of ["tail","leg","arm","wing","ear"])if(T[t].length)out.push({label:PGLAB[t],pix:T[t]});
+  const cb=s.cb,ch=[[],[],[]],lab=["Base del cuerpo","Torso","Cabeza / parte superior"];
+  for(let i=0;i<9216;i++)if(s.core[i]){const f=(((i/96)|0)-cb.y0)/cb.h;ch[f>=2/3?0:f>=1/3?1:2].push(i)}
+  ch.forEach((l,j)=>{if(l.length)out.push({label:lab[j],pix:l})});
+  const all=[];for(let i=0;i<9216;i++)if(s.m[i])all.push(i);
+  return {steps:out,box:all.length?pgBox(all):null};
+}
+function pgSteps(d,sec,seed){
+  if(sec==="parts")return pgParts(d);
+  const all=[];for(let i=0;i<9216;i++)if(d[i*4+3]>20)all.push(i);
+  if(!all.length)return {steps:[],box:null};
+  const b=pgBox(all),n=+sec,tall=b.h>b.w*1.15;
+  let cols=n===4?2:4,rows=n===4?2:n===8?2:3;if(tall&&cols>rows)[cols,rows]=[rows,cols];
+  const cells=Array.from({length:cols*rows},()=>[]);
+  for(const i of all){const x=Math.min(cols-1,Math.floor((i%96-b.x0)/b.w*cols)),y=Math.min(rows-1,Math.floor((((i/96)|0)-b.y0)/b.h*rows));cells[y*cols+x].push(i)}
+  return {steps:pgShuffle(cells.filter(c=>c.length),pgRng(seed)).map(pix=>({label:"Sección aleatoria",pix})),box:b};
+}
+function pgPalette(rev,rgba){
+  if(!rev.length)return;
+  const B=new Map();
+  for(const i of rev){const r=rgba[i*4],g=rgba[i*4+1],b=rgba[i*4+2],key=((r>>4)<<8)|((g>>4)<<4)|(b>>4);
+    let o=B.get(key);if(!o){o={r:0,g:0,b:0,n:0,y:0};B.set(key,o)}o.r+=r;o.g+=g;o.b+=b;o.n++;o.y+=(i/96)|0}
+  const cl=[],avg=q=>[q.r/q.n,q.g/q.n,q.b/q.n],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  for(const o of [...B.values()].sort((a,b)=>b.n-a.n)){
+    let best=null,bd=1e9;for(const q of cl){const d=dist(avg(q),avg(o));if(d<bd){bd=d;best=q}}
+    if(best&&(bd<48||cl.length>=9)){best.r+=o.r;best.g+=o.g;best.b+=o.b;best.n+=o.n;best.y+=o.y}else cl.push({...o})}
+  const tot=rev.length;
+  for(;;){cl.sort((a,b)=>a.n-b.n);const q=cl[0];if(cl.length<2||q.n>=tot*.012)break;
+    let best=null,bd=1e9;for(const o of cl.slice(1)){const d=dist(avg(q),avg(o));if(d<bd){bd=d;best=o}}
+    best.r+=q.r;best.g+=q.g;best.b+=q.b;best.n+=q.n;best.y+=q.y;cl.shift()}
+  cl.sort((a,b)=>a.y/a.n-b.y/b.n);
+  const H=236,bw=120,x0=(288-bw)/2,y0=26,min=3,free=H-min*cl.length;let y=y0;
+  cl.forEach(q=>{const h=min+q.n/tot*free,c=avg(q);pgCtx.fillStyle=`rgb(${c.map(Math.round)})`;pgCtx.fillRect(x0,y,bw,h);y+=h});
+  pgCtx.lineWidth=4;pgCtx.strokeStyle="#111";pgCtx.strokeRect(x0-2,y0-2,bw+4,H+4);
+}
+function pgStar(c,x,y,r){c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?r*.4:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();c.fill()}
+function pgBurst(x,y,n,sp,grav){
+  if(pgRM)return;
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(.5+Math.random())*sp;
+    pgPt.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(grav?sp*.9:0),life:1,d:.011+Math.random()*.014,s:2+Math.random()*3.5,c:PGCOLS[(Math.random()*PGCOLS.length)|0],g:grav?.14:.02,st:Math.random()<.55})}
+  if(pgRaf)return;
+  const tick=()=>{pgFctx.clearRect(0,0,288,288);pgPt=pgPt.filter(p=>p.life>0);
+    for(const p of pgPt){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.985;p.life-=p.d;pgFctx.globalAlpha=Math.max(0,p.life);pgFctx.fillStyle=p.c;
+      if(p.st)pgStar(pgFctx,p.x,p.y,p.s*1.6);else pgFctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)}
+    pgFctx.globalAlpha=1;if(pgPt.length)pgRaf=requestAnimationFrame(tick);else{pgRaf=0;pgFctx.clearRect(0,0,288,288)}};
+  pgRaf=requestAnimationFrame(tick);
+}
+function pgRender(){
+  const st=pgC.steps,n=st.length;if(!n||!pgC.rgba||!pgC.box)return;
+  const view=$("pgview").value,over=pgC.over,k=over?n:Math.min(pgC.k,n),rev=[],fresh=[],grew=k>pgC.prevK,rgba=pgC.rgba;
+  for(let q=0;q<k;q++)for(const i of st[q].pix){rev.push(i);if(q>=pgC.prevK)fresh.push(i)}
+  cancelAnimationFrame(pgAnim);
+  const b=pgC.box,f=Math.min(264/b.w,264/b.h),tx=(288-b.w*f)/2,ty=(288-b.h*f)/2;
+  let fxx=144,fyy=150;
+  if(view==="pal"){pgCtx.clearRect(0,0,288,288);pgPalette(rev,rgba)}
+  else{
+    const mk=white=>{const id=new ImageData(96,96),src=white?fresh:rev;
+      for(const i of src){let r=rgba[i*4],g=rgba[i*4+1],bb=rgba[i*4+2];
+        if(white)r=g=bb=255;else if(view==="sil")r=g=bb=22;else if(view==="bw")r=g=bb=Math.round(.299*r+.587*g+.114*bb);
+        id.data[i*4]=r;id.data[i*4+1]=g;id.data[i*4+2]=bb;id.data[i*4+3]=255}
+      const c=document.createElement("canvas");c.width=c.height=96;c.getContext("2d").putImageData(id,0,0);return c};
+    const off=mk(false),offN=fresh.length?mk(true):null;
+    const draw=a=>{pgCtx.clearRect(0,0,288,288);pgCtx.drawImage(off,b.x0,b.y0,b.w,b.h,tx,ty,b.w*f,b.h*f);
+      if(a>0&&offN){pgCtx.globalAlpha=a;pgCtx.drawImage(offN,b.x0,b.y0,b.w,b.h,tx,ty,b.w*f,b.h*f);pgCtx.globalAlpha=1}};
+    if(grew&&!pgRM&&offN){const t0=performance.now(),tick=t=>{const p=Math.min(1,(t-t0)/560);draw(.95*(1-p)*(1-p));if(p<1)pgAnim=requestAnimationFrame(tick)};pgAnim=requestAnimationFrame(tick)}
+    else draw(0);
+    if(fresh.length){let sx=0,sy=0;for(const i of fresh){sx+=i%96;sy+=(i/96)|0}
+      fxx=tx+(sx/fresh.length-b.x0+.5)*f;fyy=ty+(sy/fresh.length-b.y0+.5)*f}
+  }
+  if(grew){pgCv.classList.remove("pop");void pgCv.offsetWidth;pgCv.classList.add("pop");if(!over)pgBurst(fxx,fyy,22,2.6,false)}
+  pgC.prevK=k;
+  [...$("pgsegs").children].forEach((e,i)=>{e.classList.toggle("on",i<k);e.classList.toggle("cur",i===k-1&&!over&&k<n)});
+  const sc=$("pgscreen");sc.classList.toggle("empty",k===0);sc.classList.toggle("done",over);sc.classList.remove("loading");
+  if(!over)$("pgstatus").innerHTML=k===0?"¡Atento! Se revelará solo…":k<n?`<b>Parte ${k}/${n}</b> · ${st[k-1].label}`:"<b>Todo revelado</b> · ahora salen letras del nombre";
+}
+function pgNameUI(){
+  const el=$("pgname"),w=pgC.name,s=w||pgC.h;
+  if(!s){el.textContent="???";pgC.hp="";return}
+  const hp=pgC.hp;let li=0;
+  el.innerHTML=[...s].map((ch,i)=>{
+    if(ch==="_")return "<i></i>";
+    const fresh=w?true:(hp&&hp[i]==="_"),d=w?(li++)*45:0;
+    return `<span style="${fresh?`animation-delay:${d}ms`:"animation:none"}">${pgEsc(ch)}</span>`}).join("");
+  pgC.hp=w?"":s;
+}
+function pgTop(){
+  $("pground").textContent=pgC.r?(pgC.tot?`Ronda ${Math.min(pgC.r,pgC.tot)}/${pgC.tot}`:`Ronda ${pgC.r}`):"Preparando…";
+  $("pgteam").innerHTML=`<span class="g">✓ ${pgC.ok}</span><span class="b">✗ ${pgC.bad}</span>`;
+}
+function pgList(){const sc=pgC.sc||{};return role?players.concat(past.filter(p=>sc[p.id])):[{id:0,name:(prof.name||"Tú"),c:"var(--red)"}]}
+function pgScoreUI(){
+  if(!pgOn)return;const sc=pgC.sc||{};
+  $("pgpl").innerHTML=pgList().map(p=>`<span class="pp" style="--pc:${p.c}"><i></i>${esc(p.name)} <b>${sc[p.id]||0}</b></span>`).join("");pgTop();
+}
+function pgSkipUI(){const b=$("pgskip");b.disabled=!pgC.live;b.textContent=pgC.v?`Pasar (${pgC.v}/${role?Math.max(1,players.length):1})`:"Pasar"}
+function pgScores(m){if(m.sc&&typeof m.sc==="object")pgC.sc=m.sc;pgC.ok=+m.ok||0;pgC.bad=+m.bad||0}
+function pgImg(src){return new Promise((res,rej)=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>res(im);im.onerror=rej;im.src=src})}
+function pgLoad(id,seed){
+  const my=++pgTok,sc=$("pgscreen");
+  sc.classList.add("loading","empty");sc.classList.remove("done");$("pgstatus").textContent="Cargando Pokémon…";$("pgsegs").innerHTML="";
+  pgC.steps=[];pgC.rgba=null;cancelAnimationFrame(pgAnim);pgCtx.clearRect(0,0,288,288);
+  return pgImg(SPR+id+".png").then(im=>{
+    if(my!==pgTok)return 0;
+    const c=document.createElement("canvas");c.width=c.height=96;const x=c.getContext("2d");x.drawImage(im,0,0,96,96);
+    const d=x.getImageData(0,0,96,96).data,r=pgSteps(d,pgCfg.sec,seed);
+    if(!r.steps.length||!r.box)throw 0;
+    pgC.rgba=d;pgC.steps=r.steps;pgC.box=r.box;pgC.prevK=0;
+    $("pgsegs").innerHTML=r.steps.map(()=>"<i></i>").join("");pgRender();pgNameUI();return r.steps.length;
+  }).catch(()=>{if(my===pgTok){sc.classList.remove("loading");$("pgstatus").textContent="No se pudo cargar el sprite."}return 0});
+}
+function pgStatusW(m){
+  const nm=esc(m.name);let t;
+  if(m.p>=0){const w=role?pnm(m.p):"",col=role?pcol(m.p):"var(--ok)";
+    t=role?`<b style="color:${col}">${esc(w)}</b> lo escribió primero: <b>${nm}</b> · +${m.pts}`:`¡Correcto! <b>${nm}</b> · +${m.pts}`}
+  else t=m.skip?`Pokémon saltado · era <b>${nm}</b>`:`Se acabó el tiempo · era <b>${nm}</b>`;
+  $("pgstatus").innerHTML=t;
+}
+function pgFinal(m){
+  pgScores(m);pgC.live=false;pgC.fin=true;pgTop();pgScoreUI();pgSkipUI();
+  $("pgstatus").innerHTML="<b>Fin de la partida</b>";$("pgrow").hidden=true;$("pginp").hidden=true;
+  const t=pgC.ok+pgC.bad,pct=t?Math.round(pgC.ok/t*100):0,sc=pgC.sc||{},host=role!=="guest";
+  const L=pgList().slice().sort((a,b)=>(sc[b.id]||0)-(sc[a.id]||0));
+  $("pgres").innerHTML=`<div class="res"><div class="pct">${pct}%</div><div><p><strong>${pgC.ok} de ${t} Pokémon adivinados en equipo</strong></p><p>${role?L.map(p=>esc(p.name)+" "+(sc[p.id]||0)).join(", "):"Puntos: "+(sc[0]||0)}</p>${host?'<button class="btn" id="pgagain">Jugar otra vez</button> ':'<p class="frm">Esperando al anfitrión…</p>'}<button class="ghost" id="pgmenu">Volver</button></div></div>`;
+  $("pgres").style.display="block";
+  const a=$("pgagain");if(a)a.onclick=()=>pgStart(pgCfg);
+  $("pgmenu").onclick=pgBack;
+  pgBurst(144,200,90,5,true);
+}
+function pgApply(m){
+  if(!m||typeof m!=="object")return;
+  if(m.t==="pgi"){
+    const c=m.cfg||{};
+    pgCfg={reg:/^[1-9]$/.test(String(c.reg))?String(c.reg):"all",sec:["parts","4","8","12"].includes(String(c.sec))?String(c.sec):"parts",spd:Math.min(30,Math.max(2,+c.spd||7)),rounds:Math.min(99,Math.max(0,+c.rounds||0))};
+    if(on||$("grid").firstChild)toHero();
+    pgOn=true;pgTok++;clearTimeout(pgFz);
+    Object.assign(pgC,{r:0,id:0,rgba:null,steps:[],box:null,k:0,prevK:0,over:false,live:false,h:"",hp:"",name:"",ready:null,sc:{},ok:0,bad:0,tot:pgCfg.rounds,v:0,fin:false});
+    $("hero").style.display="none";$("bar").style.display="none";$("msg").style.display="none";$("pg").style.display="block";
+    $("pgres").style.display="none";$("pgres").innerHTML="";$("pgrow").hidden=false;$("pginp").hidden=false;$("pginp").value="";
+    $("pgend").textContent=role==="guest"?"Salir de la sala":"Terminar";pgArm=false;
+    $("pgscreen").classList.add("loading","empty");$("pgscreen").classList.remove("done");$("pgsegs").innerHTML="";pgCtx.clearRect(0,0,288,288);
+    $("pgstatus").textContent="Preparando partida…";pgNameUI();pgScoreUI();pgSkipUI();window.scrollTo(0,0);
+    return}
+  if(!pgOn)return;
+  if(m.t==="pgr"){
+    const id=+m.id;if(!(id>=1&&id<=1025))return;
+    Object.assign(pgC,{r:+m.r||0,id,k:+m.k||0,prevK:0,over:false,live:true,h:String(m.h||"").slice(0,40),hp:"",name:"",v:0});
+    pgScores(m);$("pginp").value="";$("pgres").style.display="none";
+    pgC.ready=pgLoad(id,+m.seed||0);pgNameUI();pgScoreUI();pgSkipUI();
+    if(!pgC.fin&&!$("pginp").hidden&&matchMedia("(hover:hover)").matches)$("pginp").focus()}
+  else if(m.t==="pgk"){if(m.r!==pgC.r)return;pgC.k=Math.max(pgC.k,+m.k||0);pgRender()}
+  else if(m.t==="pgh"){if(m.r!==pgC.r)return;pgC.h=String(m.h||"").slice(0,40);pgNameUI()}
+  else if(m.t==="pgv"){if(m.r!==pgC.r)return;pgC.v=+m.n||0;pgSkipUI()}
+  else if(m.t==="pgw"){
+    if(m.r!==pgC.r)return;
+    pgC.live=false;pgC.over=true;pgC.name=String(m.name||"").slice(0,40);pgScores(m);
+    pgRender();pgNameUI();pgStatusW(m);pgScoreUI();pgSkipUI();$("pginp").value="";
+    $("pgscreen").classList.add("done");$("pgscreen").classList.remove("loading");
+    if(m.p>=0)pgBurst(144,200,70,4.5,true)}
+  else if(m.t==="pgf")pgFinal(m);
+  else if(m.t==="pgno"){const e=$("pginp");e.value="";e.classList.remove("bad");void e.offsetWidth;e.classList.add("bad");setTimeout(()=>e.classList.remove("bad"),500)}
+}
+/* --- lógica del anfitrión (o del modo solitario) --- */
+const pgEmit=m=>{if(role==="host")bc(m);pgApply(m)};
+function pgSendTo(pid,m){if(pid===me)pgApply(m);else{const c=conns.get(pid);if(c&&c.open)c.send(m)}}
+function pgSchedule(ms,fn){const H=pgH;if(!H)return;const t=setTimeout(()=>{H.timers=H.timers.filter(x=>x!==t);if(pgH===H)fn()},ms);H.timers.push(t)}
+function pgClear(){if(pgH){pgH.timers.forEach(clearTimeout);pgH.timers=[]}}
+function pgName(id){for(let g=8;g>=0;g--)if(id>OFF[g])return G[g][id-OFF[g]-1]}
+function pgKeys(n){const s=new Set([norm(n)]);if(/^Nidoran/.test(n))s.add("nidoran");return s}
+function pgPattern(n,h){let c=0;return [...n].map(ch=>pgIsL(ch)?(c++<h?ch:"_"):ch).join("")}
+function pgPick(H){
+  const r=H.cfg.reg,a=r==="all"?1:OFF[+r-1]+1,b=r==="all"?1025:OFF[+r-1]+G[+r-1].length,tot=b-a+1;
+  if(H.used.size>=tot)H.used.clear();
+  let id;do{id=a+Math.floor(Math.random()*tot)}while(H.used.has(id));H.used.add(id);return id;
+}
+function pgStart(cfg){
+  if(role==="guest")return;
+  cfg=cfg||{reg:mode,sec:$("pgsec").value,spd:+$("pgspd").value,rounds:+$("pgrnd").value};
+  pgClear();
+  pgH={cfg,r:0,id:0,sc:{},ok:0,bad:0,used:new Set(),phase:"idle",timers:[],skip:new Set(),rid:0,k:0,n:0,h:"",hint:0,lastW:null};
+  pgEmit({t:"pgi",cfg});pgNext(0);
+}
+async function pgNext(retry){
+  const H=pgH;if(!H)return;
+  if(!retry&&H.cfg.rounds&&H.r>=H.cfg.rounds)return pgFinish();
+  const id=pgPick(H),name=pgName(id),rid=++H.rid;
+  if(!retry)H.r++;
+  Object.assign(H,{id,name,keys:pgKeys(name),seed:Math.random()*4294967296>>>0,k:0,n:0,hint:0,h:pgPattern(name,0),phase:"load",lastW:null});H.skip.clear();
+  pgEmit({t:"pgr",r:H.r,id,seed:H.seed,h:H.h,k:0,sc:H.sc,ok:H.ok,bad:H.bad});
+  fetch("https://pokeapi.co/api/v2/pokemon-species/"+id).then(r=>r.json()).then(j=>{
+    const e=(j.names||[]).find(x=>x.language&&x.language.name==="es");if(e&&pgH===H&&H.id===id)H.keys.add(norm(e.name))}).catch(()=>{});
+  const n=await pgC.ready;
+  if(pgH!==H||H.rid!==rid)return;
+  if(!n){if(retry<3)return pgNext(retry+1);return pgFinish()}
+  H.n=n;H.phase="play";pgSchedule(1300,pgTick);
+}
+function pgTick(){
+  const H=pgH;if(!H||H.phase!=="play")return;
+  if(H.k<H.n){H.k++;pgEmit({t:"pgk",r:H.r,k:H.k});pgSchedule(H.cfg.spd*1000,pgTick)}
+  else{
+    const L=[...H.name].filter(pgIsL).length,mx=Math.ceil(L/2);
+    if(H.hint<mx){H.hint++;H.h=pgPattern(H.name,H.hint);pgEmit({t:"pgh",r:H.r,h:H.h});pgSchedule(H.cfg.spd*1000,pgTick)}
+    else pgResolve(-1);
+  }
+}
+function pgResolve(p){
+  const H=pgH;if(!H||H.phase!=="play")return;
+  H.phase="res";pgClear();let pts=0;
+  if(p>=0){pts=H.hint?1:H.n-Math.max(1,H.k)+2;H.sc[p]=(H.sc[p]||0)+pts;H.ok++}else H.bad++;
+  const w={t:"pgw",r:H.r,p,name:H.name,pts,sc:H.sc,ok:H.ok,bad:H.bad,skip:p===-2};
+  H.lastW=w;pgEmit(w);pgSchedule(p>=0?3600:4200,()=>pgNext(0));
+}
+function pgFinish(){const H=pgH;if(!H||H.phase==="done")return;pgClear();H.phase="done";pgEmit({t:"pgf",sc:H.sc,ok:H.ok,bad:H.bad})}
+function pgGuess(pid,s,f){
+  const H=pgH;if(!H||H.phase!=="play")return;
+  const k=norm(String(s).slice(0,40)),n=k.length;if(n<2)return;
+  let hit=H.keys.has(k);
+  if(!hit&&f&&n>=5){const mx=n<11?1:2;for(const q of H.keys)if(q[0]===k[0]&&Math.abs(q.length-n)<=mx&&lev(k,q)<=mx){hit=true;break}}
+  if(hit)pgResolve(pid);else if(f===2)pgSendTo(pid,{t:"pgno"});
+}
+function pgSkip(pid){
+  const H=pgH;if(!H||H.phase!=="play")return;
+  H.skip.add(pid);
+  if(H.skip.size>=(role?Math.max(1,players.length):1))pgResolve(-2);else pgEmit({t:"pgv",r:H.r,n:H.skip.size});
+}
+function pgSync(c){
+  const H=pgH;if(!H)return;
+  c.send({t:"pgi",cfg:H.cfg});
+  if(H.phase==="done")return c.send({t:"pgf",sc:H.sc,ok:H.ok,bad:H.bad});
+  if(!H.id)return;
+  c.send({t:"pgr",r:H.r,id:H.id,seed:H.seed,h:H.h,k:H.k,sc:H.sc,ok:H.ok,bad:H.bad});
+  if(H.phase==="res"&&H.lastW)c.send(H.lastW);
+}
+function pgStop(){pgClear();pgH=null;pgOn=false;pgTok++;clearTimeout(pgFz);cancelAnimationFrame(pgAnim);$("pg").style.display="none"}
+function pgBack(){pgStop();$("hero").style.display="grid";window.scrollTo(0,0)}
+/* --- interfaz --- */
+function pgSubmit(s,f){
+  if(!pgOn||!pgC.live)return;
+  if(role==="guest"){if(hostConn&&hostConn.open)hostConn.send({t:"pgg",s:s.slice(0,40),f});else if(f===2)toast("Sin conexión con la sala. Pulsa «Reconectar».")}
+  else pgGuess(me,s,f);
+}
+$("pginp").addEventListener("input",e=>{
+  clearTimeout(pgFz);const v=e.target.value;
+  if(norm(v).length<2)return;
+  pgSubmit(v,0);pgFz=setTimeout(()=>{if($("pginp").value===v)pgSubmit(v,1)},900);
+});
+$("pginp").addEventListener("keydown",e=>{if(e.key==="Enter"){clearTimeout(pgFz);const v=e.target.value;if(norm(v).length>=2)pgSubmit(v,2)}});
+$("pgview").onchange=()=>{if(pgC.rgba)pgRender()};
+$("pgview").value="normal";
+$("pgskip").onclick=()=>{
+  if(!pgOn||!pgC.live)return;
+  if(role==="guest"){if(hostConn&&hostConn.open)hostConn.send({t:"pgs"})}else pgSkip(me);
+};
+$("pgend").onclick=()=>{
+  const b=$("pgend");
+  if(role==="guest"){leave();return}
+  if(pgArm){pgArm=false;pgFinish();return}
+  pgArm=true;b.textContent="¿Seguro? Toca otra vez";setTimeout(()=>{pgArm=false;if(pgOn&&!pgC.fin)b.textContent="Terminar"},3000);
+};
+$("pgrecb").onclick=()=>joinRoom(roomCode);
+document.querySelectorAll("#gsel .chip").forEach(b=>b.onclick=()=>{
+  gameType=b.dataset.gm;
+  document.querySelectorAll("#gsel .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  $("hero").classList.toggle("pgm",gameType==="pg");
+});
+
 </script>
 </body>
 </html>
