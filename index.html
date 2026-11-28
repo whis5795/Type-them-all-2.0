@@ -29,7 +29,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .btn:active{transform:scale(.97)}
 .ghost{background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600}
 .hero{position:relative;display:grid;gap:8px 32px;align-items:center;padding:20px 0 12px}
-.fsi{position:absolute;top:8px;right:0;z-index:2;display:grid;place-items:center;width:40px;height:40px;padding:0}
+.fsi{position:absolute;top:8px;right:0;z-index:5;display:grid;place-items:center;width:44px;height:44px;padding:0;background:var(--card);color:var(--ink)}
 .fsi svg{width:20px;height:20px}
 .hero-ball{width:84px;height:84px;transform:rotate(-16deg)}
 h1{margin:0;font:800 clamp(30px,8.6vw,58px)/1.04 "Unbounded","Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.045em}
@@ -264,7 +264,7 @@ const PH="Escribe un nombre…";
 const norm=s=>s.toLowerCase().replace(/♀/g,"f").replace(/♂/g,"m").normalize("NFD").replace(/[^a-z0-9]/g,"");
 const ADJ={alola:"Alolan",galar:"Galarian",hisui:"Hisuian",paldea:"Paldean"},RG={alola:"Alola",galar:"Galar",hisui:"Hisui",paldea:"Paldea"};
 const RFD={alola:"Rattata 10091,Raticate 10092,Raichu 10100,Sandshrew 10101,Sandslash 10102,Vulpix 10103,Ninetales 10104,Diglett 10105,Dugtrio 10106,Meowth 10107,Persian 10108,Geodude 10109,Graveler 10110,Golem 10111,Grimer 10112,Muk 10113,Exeggutor 10114,Marowak 10115",
-galar:"Meowth 10158,Ponyta 10159,Rapidash 10160,Slowpoke 10161,Slowbro 10162,Farfetch'd 10163,Weezing 10164,Mr. Mime 10165,Articuno 10166,Zapdos 10167,Moltres 10168,Slowking 10169,Corsola 10170,Zigzagoon 10171,Linoone 10172,Darumaka 10173,Darmanitan 10174,Yamask 10176,Stunfisk 10177",
+galar:"Meowth 10161,Ponyta 10162,Rapidash 10163,Slowpoke 10164,Slowbro 10165,Farfetch'd 10166,Weezing 10167,Mr. Mime 10168,Articuno 10169,Zapdos 10170,Moltres 10171,Slowking 10172,Corsola 10173,Zigzagoon 10174,Linoone 10175,Darumaka 10176,Darmanitan 10177,Yamask 10179,Stunfisk 10180",
 hisui:"Growlithe 10229,Arcanine 10230,Voltorb 10231,Electrode 10232,Typhlosion 10233,Qwilfish 10234,Sneasel 10235,Samurott 10236,Lilligant 10237,Zorua 10238,Zoroark 10239,Braviary 10240,Sliggoo 10241,Goodra 10242,Avalugg 10243,Decidueye 10244",
 paldea:"Tauros 10250,Wooper 10253"};
 const SX=new Set([3,12,19,20,25,26,41,42,44,45,64,65,84,85,111,112,118,119,123,129,130,154,165,166,178,185,186,190,194,195,198,202,203,207,208,212,214,215,217,221,224,229,232,255,256,257,267,269,272,274,275,307,308,315,322,323,332,350,369,396,397,398,399,400,401,402,403,404,405,407,415,417,418,419,443,444,445,449,450,453,454,456,457,459,460,461,464,465,473,521,592,593,668,902]),XF={678:10025};
@@ -305,7 +305,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")panel(false)});
   ex=document.exitFullscreen||document.webkitExitFullscreen,
   cur=()=>document.fullscreenElement||document.webkitFullscreenElement,
   ic=o=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(o?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')+'"/></svg>';
-  if(!req||!ex||document.fullscreenEnabled===false){fsb.remove();fsi.remove()}
+  if(!req||!ex){fsb.remove();fsi.innerHTML=ic(false);fsi.onclick=()=>toast("Tu navegador no permite pantalla completa en esta página.")}
   else{
     const sync=()=>{const o=!!cur(),t=o?"Salir de pantalla completa":"Pantalla completa";fsb.textContent=t;fsi.innerHTML=ic(o);fsi.title=t;fsi.setAttribute("aria-label",t)};
     const go=async()=>{try{if(cur())await ex.call(document);else await req.call(de);panel(false)}catch(e){toast("No se pudo cambiar a pantalla completa.")}};
