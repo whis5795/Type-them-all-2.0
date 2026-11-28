@@ -185,6 +185,7 @@ dialog input{width:100%;min-width:0;padding:12px 16px;border-radius:12px;border:
 .note span{flex:1 1 100%}
 .nb{border-radius:10px;padding:7px 14px;font-weight:700;background:transparent;color:inherit;border:1.5px solid currentColor}
 .nb.ok{background:var(--red);border-color:var(--red);color:#fff}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -198,6 +199,7 @@ dialog input{width:100%;min-width:0;padding:12px 16px;border-radius:12px;border:
 <div class="chips" id="chips" role="group" aria-label="Generaciones"></div>
 <div class="modes"><button class="tg" id="forms" aria-pressed="false">Incluir formas regionales</button></div>
 <button class="btn" id="start">Empezar</button>
+<div class="resume" id="sv" style="margin-top:16px"><p id="svtxt"></p><div class="tgs"><button class="tg act" id="svgo">Continuar partida</button><button class="ghost" id="svexp">Exportar</button><button class="ghost" id="svimp">Cargar archivo</button><button class="ghost" id="svdel">Borrar</button></div></div><input type="file" id="svfile" accept=".json,application/json" hidden>
 <div class="mp" id="mp">
 <p class="gl">Multijugador cooperativo</p>
 <div class="resume" id="resume" hidden><p><strong>¿Te saliste por accidente?</strong><br><span id="rtxt"></span></p><div class="tgs"><button class="tg act" id="resumeb">Reconectar a la partida</button><button class="ghost" id="forget">Olvidar</button></div></div>
@@ -223,6 +225,7 @@ dialog input{width:100%;min-width:0;padding:12px 16px;border-radius:12px;border:
 <p class="gl">Marcadores</p>
 <div class="tgs"><button class="tg" data-o="time" aria-pressed="true">Cronómetro</button><button class="tg" data-o="cnt" aria-pressed="true">Contador</button><button class="tg" data-o="rem" aria-pressed="false">Mostrar restantes</button><button class="tg act" id="pause">Pausar</button></div>
 <p class="gl">Sala</p><div class="tgs"><button class="tg act" id="frbtn2">Amigos e invitaciones</button></div>
+<p class="gl">Partida</p><div class="tgs"><button class="tg act" id="savebtn">Guardar partida</button><button class="tg act" id="exitbtn">Guardar y salir</button><button class="tg act" id="expbtn">Exportar archivo</button></div>
 <p class="gl">Generaciones visibles</p>
 <div class="tgs" id="gtg"></div>
 <button class="danger" id="giveup">Rendirme</button>
@@ -314,7 +317,7 @@ function start(keep){
 }
 function toHero(){on=false;clearInterval(iv);$("bar").style.display="none";$("hero").style.display="grid";$("msg").style.display="none";$("grid").innerHTML="";live.clear();window.scrollTo(0,0)}
 function end(){
-  if(!on)return;acc=elapsed();on=false;clearInterval(iv);tick();saveSess();
+  if(!on)return;acc=elapsed();on=false;clearInterval(iv);tick();saveSess();if(role!=="guest")delSave();
   $("inp").disabled=true;$("pause").disabled=true;$("giveup").disabled=true;panel(false);sil();
   names.forEach((n,i)=>{if(!found.has(i)&&!hid.has(gen[i])){const e=$("s"+i);e.classList.add("miss");e.lastChild.textContent=n}});
   const m=$("msg"),[t,f]=stats();
@@ -323,7 +326,7 @@ function end(){
   $("again").onclick=toHero;
   m.scrollIntoView({block:"nearest"});
 }
-$("start").onclick=()=>{if(role==="guest")return;start();if(role==="host")bc({t:"init",mode,forms:opt.forms,found:[],ms:0})};
+$("start").onclick=()=>{if(role==="guest")return;if(sv()&&!confirm("Ya tienes una partida guardada. Si empiezas una nueva, se reemplazará. ¿Continuar?"))return;start();if(role==="host")bc({t:"init",mode,forms:opt.forms,found:[],ms:0});saveGame()};
 $("giveup").onclick=()=>{const b=$("giveup");if(armed){armed=false;endAll();return}armed=true;b.textContent="¿Seguro? Toca otra vez";setTimeout(()=>{armed=false;if(on)b.textContent="Rendirme"},3000)};
 $("pause").onclick=()=>{if(!on)return;if(paused){paused=false;t0=Date.now();$("inp").disabled=false;$("pause").textContent="Pausar";$("inp").focus()}else{acc+=Date.now()-t0;paused=true;$("inp").disabled=true;$("pause").textContent="Reanudar"}tick()};
 $("panel").addEventListener("click",e=>{const b=e.target.closest(".tg");if(!b)return;
@@ -395,7 +398,7 @@ function rpl(){const el=$("pl");if(!role){el.style.display="none";return}const s
 function apply(idx,pid,quiet){
   idx.forEach(i=>{found.add(i);by[i]=pid;gf[gen[i]]=(gf[gen[i]]||0)+1;const el=$("s"+i);el.classList.add("ok");el.lastChild.textContent=names[i];if(role){el.style.setProperty("--pc",pcol(pid));el.classList.toggle("oth",pid!==me);el.title=pnm(pid)}showSprite(el);gUpd(gen[i])});
   upd();rpl();
-  if(!quiet&&role&&pid!==me)toast(pnm(pid)+": "+idx.map(i=>names[i]).join(", "));
+  if(!quiet&&role&&pid!==me)toast(pnm(pid)+": "+idx.map(i=>names[i]).join(", "));autosave();
 }
 function claim(idx,pid){idx=idx.filter(i=>!found.has(i));if(!idx.length)return;apply(idx,pid);if(role==="host"){bc({t:"found",i:idx,p:pid});saveSess()}const[t,f]=stats();if(f===t)endAll()}
 function endAll(){if(role==="host")bc({t:"end"});end()}
@@ -436,11 +439,11 @@ prof.tok=chk(/^[a-z0-9]{8,32}$/,prof.tok)?prof.tok:rnd(20,TK);prof.uid=chk(/^[A-
 prof.friends=(Array.isArray(prof.friends)?prof.friends:[]).filter(f=>f&&chk(/^[A-Z0-9]{6}$/,f.id)).map(f=>({id:f.id,name:String(f.name||"Amigo").slice(0,14)}));
 const svProf=()=>store.set(PK,prof);svProf();
 function saveSess(){if(!role||!roomCode)return;const s={role,code:roomCode,name:nm(),ts:Date.now()};
-  if(role==="host"){s.nextPid=nextPid;s.players=players;s.toks=[...tokOf];s.ghosts=[...ghosts];if(on)s.game={mode,forms:opt.forms,found:snap(),ms:elapsed()}}
+  if(role==="host"){s.nextPid=nextPid;s.players=players;s.toks=[...tokOf];s.ghosts=[...ghosts];if(on)s.game=gameState()}
   store.set(SK,s)}
 addEventListener("pagehide",saveSess);
 function sess(){const s=store.get(SK);return s&&chk(/^[A-Z0-9]{5}$/,s.code)&&Date.now()-(+s.ts||0)<216e5?s:null}
-function renderResume(){const s=role?null:sess();$("resume").hidden=!s;if(s)$("rtxt").textContent=(s.role==="host"?"Eras anfitrión de la sala ":"Estabas en la sala ")+s.code}
+function renderResume(){const s=role?null:sess();const v=sv();$("resume").hidden=!s||!!(v&&v.host&&v.host.code===s.code);if(s)$("rtxt").textContent=(s.role==="host"?"Eras anfitrión de la sala ":"Estabas en la sala ")+s.code}
 function showRec(v){$("rec").classList.toggle("show",v);$("recl").hidden=!v}
 function lost(msg){if(role!=="guest"||lostF)return;lostF=true;clearInterval(hb);clearTimeout(jt);const h=hostConn,p=peer;hostConn=peer=null;try{h&&h.close()}catch(e){}try{p&&p.destroy()}catch(e){}showRec(true);mpmsg(msg||"Se perdió la conexión con la sala. Pulsa «Reconectar».")}
 function failJoin(msg){clearTimeout(jt);const p=peer;peer=null;hostConn=null;if(p)try{p.destroy()}catch(e){}$("join").disabled=false;if(role==="guest")lost(msg);else{roomCode="";mpmsg(msg)}}
@@ -458,7 +461,7 @@ async function joinRoom(code){
     hc.on("close",()=>{if(hostConn!==hc)return;if(role==="guest")lost();else failJoin("La sala no aceptó la conexión (¿está llena?).")})});
   p.on("error",er=>{if(joinedOk||peer!==p)return;failJoin(er.type==="peer-unavailable"?"No existe una sala con ese código (o el anfitrión aún no ha vuelto).":"Error de conexión ("+er.type+")")})}
 function restoreGame(g){mode=/^[1-9]$/.test(String(g.mode))?String(g.mode):"all";opt.forms=!!g.forms;$("forms").setAttribute("aria-pressed",opt.forms);start();
-  (g.found||[]).forEach(x=>{if(Array.isArray(x)&&okI(x[0]))apply([x[0]],+x[1]||0,true)});acc=+g.ms||0;t0=Date.now();tick()}
+  (g.found||[]).forEach(x=>{if(Array.isArray(x)&&okI(x[0]))apply([x[0]],+x[1]||0,true)});acc=+g.ms||0;t0=Date.now();tick();restoreExtra(g)}
 /* Crea la sala; con "rs" recupera una sala guardada (mismo código, jugadores y progreso) */
 async function makeHost(code,rs,n=0){
   try{await loadPeer()}catch(e){return mpmsg(LOADERR)}
@@ -523,6 +526,61 @@ $("frcopy").onclick=async()=>{const u=location.href.split("#")[0]+"#amigo="+prof
 $("frbtn").onclick=$("frbtn2").onclick=()=>openFr();
 $("copy").onclick=async()=>{const u=location.href.split("#")[0]+"#"+roomCode;try{await navigator.clipboard.writeText(u);toast("Enlace copiado")}catch(e){prompt("Copia el enlace:",u)}};
 {const h=location.hash.slice(1).toUpperCase();if(/^[A-Z0-9]{5}$/.test(h)){$("jcode").value=h;mpmsg("Escribe tu nombre y pulsa Unirse.");loadPeer().catch(()=>{})}}
+/* --- guardar partida (solitario y multijugador) --- */
+const SV="escribelos-partida";
+function gameState(){const o={};Object.keys(opt).forEach(k=>{if(k!=="forms")o[k]=opt[k]});return{mode,forms:opt.forms,found:snap(),ms:elapsed(),hid:[...hid],opt:o}}
+function sv(){const s=store.get(SV);return s&&s.game&&Array.isArray(s.game.found)?s:null}
+function saveGame(manual){if(!on||role==="guest")return false;const s={v:1,ts:Date.now(),game:gameState()};
+  if(role==="host")s.host={code:roomCode,name:nm(),nextPid,players,toks:[...tokOf],ghosts:[...ghosts]};
+  store.set(SV,s);if(manual){toast(sv()?"Partida guardada":"No se pudo guardar aquí. Usa «Exportar archivo».")}renderSaved();return true}
+let svT;function autosave(){clearTimeout(svT);svT=setTimeout(()=>saveGame(),500)}
+function delSave(){store.del(SV);renderSaved()}
+setInterval(()=>{if(on&&!paused)saveGame()},15000);
+addEventListener("pagehide",()=>saveGame());
+document.addEventListener("visibilitychange",()=>{if(document.hidden)saveGame()});
+function restoreExtra(g){const o=g.opt&&typeof g.opt==="object"?g.opt:{};
+  Object.keys(CLS).concat(["sil","rem","osc","fz","jump"]).forEach(k=>{if(typeof o[k]!=="boolean")return;opt[k]=o[k];const b=document.querySelector('[data-o="'+k+'"]');if(b)b.setAttribute("aria-pressed",o[k]);if(CLS[k])document.body.classList.toggle(CLS[k][0],CLS[k][1]?!o[k]:o[k])});
+  (Array.isArray(g.hid)?g.hid:[]).forEach(x=>{x=+x;if(playing.includes(x)&&!hid.has(x)&&playing.length-hid.size>1){hid.add(x);$("g"+x).hidden=true;const b=document.querySelector('[data-g="'+x+'"]');if(b)b.setAttribute("aria-pressed","false")}});
+  sil();upd();const[t,f]=stats();if(f===t)end()}
+function loadGame(){const s=sv();if(!s)return renderSaved();
+  if(role)return toast("Sal de la sala antes de cargar una partida guardada.");
+  if(s.host)makeHost(s.host.code,Object.assign({},s.host,{game:s.game}));else restoreGame(s.game)}
+function ago(ts){const m=Math.max(0,Math.round((Date.now()-ts)/6e4));return m<1?"ahora mismo":m<60?"hace "+m+" min":m<1440?"hace "+Math.round(m/60)+" h":"hace "+Math.round(m/1440)+" d"}
+function who(s){const h=s.host;if(!h)return"";const nmz={},c={};[...(h.players||[]),...(h.ghosts||[]).map(x=>x[1])].forEach(p=>{if(p)nmz[p.id]=p.name});
+  s.game.found.forEach(x=>{const k=+x[1]||0;c[k]=(c[k]||0)+1});return Object.keys(c).map(k=>esc(nmz[k]||"Jugador")+" "+c[k]).join(", ")}
+function renderSaved(){const s=sv();["svgo","svexp","svdel"].forEach(i=>$(i).hidden=!s);
+  if(!s){$("svtxt").innerHTML="<strong>Guardado automático</strong><br>Tu progreso se guarda solo mientras juegas. También puedes cargar una partida desde un archivo.";renderResume();return}
+  const g=s.game,m=/^[1-9]$/.test(String(g.mode))?+g.mode-1:-1,gs=m<0?G.map((_,i)=>i):[m],
+    tot=gs.reduce((a,x)=>a+G[x].length+(g.forms?F[x].length:0),0),w=who(s);
+  $("svtxt").innerHTML="<strong>Partida guardada</strong><br>"+(s.host?"Multijugador · sala "+esc(s.host.code):"En solitario")+" · "+(m<0?"Todas":REG[m])+(g.forms?" + formas":"")+" · "+g.found.length+"/"+tot+" · "+fmt(+g.ms||0)+" · "+ago(+s.ts||0)+(w?"<br>"+w:"");
+  renderResume()}
+function cleanSave(o){if(!o||typeof o!=="object"||!o.game||typeof o.game!=="object"||!Array.isArray(o.game.found))return null;
+  const g=o.game,n=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b,tk=/^[a-z0-9]{8,32}$/;
+  const out={v:1,ts:+o.ts||Date.now(),game:{mode:/^[1-9]$/.test(String(g.mode))?String(g.mode):"all",forms:!!g.forms,
+    found:g.found.filter(x=>Array.isArray(x)&&n(x[0],0,1400)).slice(0,1400).map(x=>[x[0],n(x[1],0,999)?x[1]:0]),
+    ms:Math.max(0,+g.ms||0),hid:(Array.isArray(g.hid)?g.hid:[]).filter(x=>n(x,0,8)),opt:{}}};
+  if(g.opt&&typeof g.opt==="object")Object.keys(opt).forEach(k=>{if(k!=="forms"&&typeof g.opt[k]==="boolean")out.game.opt[k]=g.opt[k]});
+  const h=o.host;
+  if(h&&typeof h==="object"&&chk(/^[A-Z0-9]{5}$/,h.code))out.host={code:h.code,name:String(h.name||"Jugador").slice(0,14),nextPid:n(h.nextPid,1,999)?h.nextPid:1,
+    players:(Array.isArray(h.players)?h.players:[]).slice(0,6).map(sp),
+    toks:(Array.isArray(h.toks)?h.toks:[]).filter(x=>Array.isArray(x)&&n(x[0],0,999)&&chk(tk,x[1])).slice(0,30),
+    ghosts:(Array.isArray(h.ghosts)?h.ghosts:[]).filter(x=>Array.isArray(x)&&chk(tk,x[0])).slice(0,30).map(x=>[x[0],sp(x[1])])};
+  return out}
+function exportGame(){if(role==="guest")return toast("Solo el anfitrión puede exportar la partida compartida.");saveGame();const s=sv();if(!s)return toast("No hay partida que exportar.");
+  const b=new Blob([JSON.stringify(Object.assign({app:"escribelos-todos"},s))],{type:"application/json"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(b);a.download="escribelos-partida-"+new Date().toISOString().slice(0,10)+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$("svgo").onclick=loadGame;
+$("svexp").onclick=$("expbtn").onclick=exportGame;
+$("svdel").onclick=()=>{if(confirm("¿Borrar la partida guardada?"))delSave()};
+$("svimp").onclick=()=>$("svfile").click();
+$("svfile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(f.size>5e5)return toast("El archivo es demasiado grande.");
+  let s=null;try{s=cleanSave(JSON.parse(await f.text()))}catch(er){}
+  if(!s)return toast("El archivo no es una partida válida.");
+  if(sv()&&!confirm("Esto reemplazará tu partida guardada actual. ¿Continuar?"))return;
+  store.set(SV,s);renderSaved();toast("Partida cargada. Pulsa «Continuar partida».")};
+$("savebtn").onclick=()=>{if(role==="guest")return toast("Solo el anfitrión guarda la partida compartida. Si te sales, podrás reconectar.");saveGame(true)};
+$("exitbtn").onclick=()=>{if(role==="guest")return toast("Como invitado, usa «Salir de la sala» en el menú de inicio.");saveGame();if(role)leave();toHero();panel(false);renderSaved();toast("Partida guardada")};
+renderSaved();
 renderResume();
 if(prof.friends.length||prof.seen)initPres();
 {const m=/^#amigo=([A-Z0-9]{6})$/i.exec(location.hash);if(m)openFr(m[1].toUpperCase())}
