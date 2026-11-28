@@ -402,7 +402,7 @@ body.bd .s.ok .pic:not(:has(img))::before{content:"♪";display:block;opacity:.9
 <p class="gl">Marcadores</p>
 <div class="tgs"><button class="tg" data-o="time" aria-pressed="true">Cronómetro</button><button class="tg" data-o="cnt" aria-pressed="true">Contador</button><button class="tg" data-o="rem" aria-pressed="false">Mostrar restantes</button><button class="tg act" id="pause">Pausar</button></div>
 <p class="gl">Sala</p><div class="tgs"><button class="tg act" id="frbtn2">Amigos e invitaciones</button></div>
-<p class="gl">Partida</p><div class="tgs"><button class="tg act" id="savebtn">Guardar partida</button><button class="tg act" id="exitbtn">Guardar y salir</button><button class="tg act" id="expbtn">Exportar archivo</button></div>
+<p class="gl">Partida</p><div class="tgs"><button class="tg act" id="homebtn" aria-label="Salir a la sala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6"/></svg><span id="hometx">Salir a la sala</span></button><button class="tg act" id="savebtn">Guardar partida</button><button class="tg act" id="exitbtn">Guardar y salir</button><button class="tg act" id="expbtn">Exportar archivo</button></div>
 <p class="gl">Generaciones visibles</p>
 <div class="tgs" id="gtg"></div>
 <button class="danger" id="giveup">Rendirme</button>
@@ -859,6 +859,7 @@ $("svfile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f
   if(sv()&&!confirm("Esto reemplazará tu partida guardada actual. ¿Continuar?"))return;
   store.set(SV,s);renderSaved();toast("Partida cargada. Pulsa «Continuar partida».")};
 $("savebtn").onclick=()=>{if(role==="guest")return toast("Solo el anfitrión guarda la partida compartida. Si te sales, podrás reconectar.");saveGame(true)};
+(function(){const b=$("homebtn"),t=$("hometx");let a=0,to;b.onclick=()=>{if(!a){a=1;t.textContent="¿Seguro? Toca otra vez";to=setTimeout(()=>{a=0;t.textContent="Salir a la sala"},3000);return}clearTimeout(to);a=0;t.textContent="Salir a la sala";if(role)leave();toHero();panel(false)}})();
 $("exitbtn").onclick=()=>{if(role==="guest")return toast("Como invitado, usa «Salir de la sala» en el menú de inicio.");saveGame();if(role)leave();toHero();panel(false);renderSaved();toast("Partida guardada")};
 renderSaved();
 renderResume();
