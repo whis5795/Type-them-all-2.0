@@ -1,0 +1,23 @@
+ESCRÍBELOS TODOS · versión instalable (PWA)
+
+Archivos (súbelos todos juntos, en la misma carpeta):
+  index.html             el juego
+  manifest.webmanifest   nombre, colores e iconos de la app
+  sw.js                  service worker (modo sin conexión)
+  icons/                 logo e iconos
+
+Cómo publicarla (hace falta HTTPS; localhost también vale para probar):
+  - GitHub Pages, Netlify, Cloudflare Pages o cualquier hosting estático.
+  - Para probar en tu PC:  python3 -m http.server 8000  y abre http://localhost:8000
+
+Cómo instalarla:
+  - Android / Chrome / Edge: botón verde de descarga arriba a la derecha
+    (o menú ⋮ > Instalar app).
+  - iPhone / iPad (Safari): Compartir > Añadir a pantalla de inicio.
+  - Ordenador (Chrome / Edge): icono de instalar en la barra de direcciones.
+
+Si abres index.html suelto, sin el resto, el juego funciona igual pero no se
+puede instalar ni usar sin conexión: eso requiere servirlo por https.
+
+Al actualizar el juego, sube el nuevo index.html. Si cambias sw.js, sube
+el número de versión (const V = "escribelos-v1") para renovar la caché.
